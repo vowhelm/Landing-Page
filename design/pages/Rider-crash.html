@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rider app · crash countdown</title>
+<!-- Standalone export of an approved VoWHELM design-canvas screen. Add ?theme=light to the URL for the light theme. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+.app{box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+.app h1,.app h2,.app h3,.app h4{font-family:Sora,system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15;color:var(--text)}
+.app p{margin:0}
+.app a{color:var(--accent);text-decoration:none}
+.app a:hover{color:var(--accent-hover)}
+.app button{font-family:inherit;cursor:pointer;color:inherit}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.t-dark{--bg:#05080F;--bg2:#080D19;--text:#F5F7FA;--muted:#A3AFC6;--faint:#7A879F;--accent:#5FD0E8;--accent-hover:#9BE3F2;--line:rgba(255,255,255,.07);--chip-bg:rgba(255,255,255,.04);--chip-border:rgba(255,255,255,.08);--chip-shadow:none;--well:#070C18;--well-shadow:inset 0 2px 6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.04);--btn2-bg:linear-gradient(180deg,#141E34,#0C1324);--btn2-border:rgba(255,255,255,.09);--btn2-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.4);--crit:#FF6B6B;--crit-bg:rgba(255,107,107,.13);--crit-solid:linear-gradient(180deg,#FF7D7D,#E5484D);--warn:#FFB547;--warn-bg:rgba(255,181,71,.13);--safe:#3DD68C;--safe-bg:rgba(61,214,140,.12);--info-bg:rgba(95,208,232,.12);--glow1:rgba(0,168,204,.16);--glow2:rgba(42,74,134,.20);--map-bg:#081022;--map-road:rgba(143,163,204,.20);--map-road2:rgba(143,163,204,.10);--map-water:rgba(0,168,204,.10);--map-green:rgba(61,214,140,.05);--sel:rgba(95,208,232,.10);--track:rgba(255,255,255,.08)}
+.t-light{--bg:#F4F7FB;--bg2:#EDF2F8;--text:#142850;--muted:#44526F;--faint:#5A6785;--accent:#007A94;--accent-hover:#00475A;--line:rgba(20,40,80,.08);--chip-bg:linear-gradient(180deg,#FFFFFF,#EEF2F8);--chip-border:rgba(20,40,80,.08);--chip-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.06);--well:linear-gradient(180deg,#E8EEF6,#F6F9FC);--well-shadow:inset 2px 2px 5px rgba(20,40,80,.11),inset -2px -2px 5px #fff;--btn2-bg:linear-gradient(180deg,#FFFFFF,#F0F4F9);--btn2-border:rgba(20,40,80,.09);--btn2-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.08),0 10px 22px -10px rgba(20,40,80,.28);--crit:#C62828;--crit-bg:rgba(198,40,40,.08);--crit-solid:linear-gradient(180deg,#D93636,#B71C1C);--warn:#8A5300;--warn-bg:rgba(138,83,0,.09);--safe:#157347;--safe-bg:rgba(21,115,71,.09);--info-bg:rgba(0,122,148,.09);--glow1:rgba(0,168,204,.18);--glow2:rgba(42,74,134,.14);--map-bg:#E6EDF6;--map-road:#FFFFFF;--map-road2:rgba(255,255,255,.7);--map-water:rgba(0,168,204,.16);--map-green:rgba(21,115,71,.07);--sel:rgba(0,122,148,.07);--track:rgba(20,40,80,.08)}
+.t-light .only-dark,.t-dark .only-light{display:none !important}
+.t-dark .card,.t-dark .clay,.t-dark .glass{background:linear-gradient(180deg,#121B30,#0B1222);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55)}
+.t-light .card{background:linear-gradient(180deg,#FFFFFF,#F7F9FC);border:1px solid rgba(20,40,80,.07);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.05),0 10px 24px -8px rgba(20,40,80,.10),0 30px 60px -30px rgba(20,40,80,.16)}
+.t-light .clay{background:linear-gradient(160deg,#FFFFFF 0%,#F1F5FB 100%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 1px #fff,inset 0 -10px 18px rgba(20,40,80,.05),0 0 0 1px rgba(20,40,80,.05),0 4px 8px -2px rgba(20,40,80,.06),0 22px 40px -14px rgba(20,40,80,.20)}
+.t-light .glass{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.58));backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(20,40,80,.06),0 20px 44px -20px rgba(20,40,80,.26)}
+.t-dark .neu{background:linear-gradient(145deg,#141E35,#0A1120);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55)}
+.t-light .neu{background:linear-gradient(145deg,#FFFFFF,#E8EDF5);border:1px solid rgba(255,255,255,.85);box-shadow:10px 10px 24px rgba(20,40,80,.13),-10px -10px 24px #FFFFFF}
+.well{background:var(--well);box-shadow:var(--well-shadow)}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip-bg);border:1px solid var(--chip-border);box-shadow:var(--chip-shadow);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--text)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag-crit{background:var(--crit-bg);color:var(--crit)}
+.tag-warn{background:var(--warn-bg);color:var(--warn)}
+.tag-safe{background:var(--safe-bg);color:var(--safe)}
+.tag-info{background:var(--info-bg);color:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:600;font-size:15px;border:1px solid transparent;white-space:nowrap}
+.btn-p{background:linear-gradient(180deg,#2BC0DE,#00A8CC);color:#051022;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,168,204,.35)}
+.app a.btn-p,.app a.btn-p:hover{color:#051022}
+.app button.btn-p{color:#051022}
+.btn-s{background:var(--btn2-bg);border-color:var(--btn2-border);box-shadow:var(--btn2-shadow);color:var(--text)}
+.app a.btn-s,.app a.btn-s:hover,.app button.btn-s{color:var(--text)}
+.btn-c{background:var(--crit-solid);color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 28px rgba(229,72,77,.35)}
+.app button.btn-c,.app a.btn-c,.app a.btn-c:hover{color:#FFFFFF}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--btn2-bg);border:1px solid var(--btn2-border);box-shadow:var(--btn2-shadow);color:var(--text);padding:0;font-size:18px;font-weight:600}
+.switch{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:0;padding:0;background:var(--track);box-shadow:var(--well-shadow)}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .15s}
+.switch[aria-checked="true"]{background:linear-gradient(180deg,#2BC0DE,#00A8CC)}
+.switch[aria-checked="true"]:after{left:23px}
+.row{display:flex;align-items:center}
+.ic{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
+.hr{height:1px;background:var(--line)}
+
+.phone{width:390px;height:844px;display:flex;flex-direction:column;padding:24px 22px 28px}
+.ringwrap{position:relative;width:250px;height:250px;margin:30px auto 0;border-radius:50%}
+.ringwrap svg{position:absolute;inset:0}
+.ringin{position:absolute;inset:28px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.okbtn{width:100%;min-height:72px;border-radius:20px;font-size:20px;font-weight:700;border:0}
+.t-dark .okbtn{background:#F5F7FA;color:#05080F;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.t-light .okbtn{background:#142850;color:#FFFFFF;box-shadow:0 12px 30px rgba(20,40,80,.3)}
+.app button.okbtn{color:inherit}
+.t-dark button.okbtn{color:#05080F}
+.t-light button.okbtn{color:#FFFFFF}
+</style>
+</head>
+<body>
+<template id="dc-template">
+<div class="app phone {{themeClass}}">
+<div style="position: absolute; width: 600px; height: 600px; left: -105px; top: -40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(229,72,77,.22), transparent); pointer-events: none" aria-hidden="true"></div>
+<sc-if value="{{counting}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; flex: 1; position: relative">
+<div class="row" style="justify-content: space-between">
+<span class="tag tag-crit" style="padding: 7px 12px"><span class="dot"></span>Crash detected · 21:42</span>
+<button class="icon-btn" type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark theme"><svg class="only-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="only-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+</div>
+<h1 style="font-size: 32px; text-align: center; margin-top: 30px">Are you OK?</h1>
+<p class="muted" style="text-align: center; margin-top: 8px; font-size: 16px">We will send help automatically when the timer ends.</p>
+<div class="ringwrap neu">
+<svg viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="110" fill="none" style="stroke: var(--track)" stroke-width="12"></circle><circle cx="125" cy="125" r="110" fill="none" stroke="#E5484D" stroke-width="12" stroke-linecap="round" stroke-dasharray="553 691" transform="rotate(-90 125 125)"></circle></svg>
+<div class="ringin well"><b style="font-family: Sora, sans-serif; font-size: 76px; font-weight: 600; line-height: 1; color: var(--crit)">8</b><span class="muted" style="font-size: 14px; margin-top: 4px">seconds to send help</span></div>
+</div>
+<p class="faint" style="text-align: center; font-size: 14px; margin-top: 22px; padding: 0 10px">An ambulance, the nearest hospital and your 3 contacts will be alerted. Your helmet is beeping too.</p>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<button class="okbtn" type="button" onClick="{{cancel}}">I'm OK, cancel</button>
+<button class="btn btn-c" type="button" onClick="{{sendNow}}" style="width: 100%; min-height: 56px; font-size: 16px; border-radius: 18px">Send help now</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{cancelled}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; flex: 1; align-items: center; justify-content: center; text-align: center; gap: 14px; position: relative">
+<span class="ic" style="width: 72px; height: 72px; border-radius: 24px; background: var(--safe-bg); color: var(--safe)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<h1 style="font-size: 28px">Cancelled. Nothing was sent.</h1>
+<p class="muted">Ride safe. If you start to feel unwell, hold the SOS button.</p>
+<button class="btn btn-s" type="button" onClick="{{reset}}" style="margin-top: 10px">Show countdown again</button>
+</div>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; flex: 1; gap: 14px; position: relative; padding-top: 40px">
+<span class="tag tag-crit" style="align-self: flex-start; padding: 7px 12px"><span class="dot"></span>Help is on the way</span>
+<h1 style="font-size: 30px">Ambulance accepted. ETA 6 min.</h1>
+<div class="clay" style="border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<p class="row" style="gap: 10px"><span style="color: var(--safe)">✓</span>Your 3 contacts got a live tracking link</p>
+<p class="row" style="gap: 10px"><span style="color: var(--safe)">✓</span>Hospital A is getting an ER bed ready</p>
+<p class="row" style="gap: 10px"><span style="color: var(--safe)">✓</span>Your location is shared every 5 s</p>
+</div>
+<p class="muted" style="font-size: 14.5px">Stay still if you can. Keep your helmet on.</p>
+<button class="btn btn-s" type="button" onClick="{{reset}}" style="margin-top: auto; width: 100%">Back to countdown (demo)</button>
+</div>
+</sc-if>
+</div>
+</template>
+<script>
+/* Minimal standalone runtime for VoWHELM design-canvas screens.
+   Renders the <template id="dc-template"> markup with the Component class below it.
+   Supports: {{path}} text and attribute holes, <sc-if value>, <sc-for list as>,
+   on* event attributes, ref callbacks, setState / forceUpdate, componentDidMount.
+   Open the page with ?theme=light to start in the light theme. */
+(function () {
+  'use strict';
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onmouseenter: 'mouseenter', onmouseleave: 'mouseleave', onchange: 'change', oninput: 'input', onfocus: 'focus', onblur: 'blur', onkeydown: 'keydown', onsubmit: 'submit' };
+
+  function literal(p) {
+    if (p === 'true') return { v: true };
+    if (p === 'false') return { v: false };
+    if (p === 'null') return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(p)) return { v: parseFloat(p) };
+    if (/^'.*'$|^".*"$/.test(p)) return { v: p.slice(1, -1) };
+    return null;
+  }
+  function lookup(path, scope) {
+    var lit = literal(path); if (lit) return lit.v;
+    var parts = path.split('.');
+    var cur = scope;
+    while (cur && !(parts[0] in cur.vars)) cur = cur.parent;
+    if (!cur) return undefined;
+    var v = cur.vars[parts[0]];
+    for (var i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); });
+  }
+
+  function Ctx() { this.bindings = []; this.refs = []; }
+
+  function renderChildren(src, scope, ctx, parent) {
+    for (var c = src.firstChild; c; c = c.nextSibling) renderNode(c, scope, ctx, parent);
+  }
+  function renderNode(node, scope, ctx, parent) {
+    if (node.nodeType === 3) {
+      var t = document.createTextNode(node.nodeValue);
+      if (node.nodeValue.indexOf('{{') >= 0) {
+        var tpl = node.nodeValue;
+        var b = { update: function () { t.nodeValue = interp(tpl, scope); } };
+        b.update(); ctx.bindings.push(b);
+      }
+      parent.appendChild(t); return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') return renderIf(node, scope, ctx, parent);
+    if (tag === 'sc-for') return renderFor(node, scope, ctx, parent);
+    var el = node.cloneNode(false);
+    var attrs = Array.prototype.slice.call(node.attributes);
+    attrs.forEach(function (a) {
+      var name = a.name, val = a.value, lname = name.toLowerCase();
+      if (lname.indexOf('hint-') === 0) { el.removeAttribute(name); return; }
+      if (val.indexOf('{{') < 0) return;
+      el.removeAttribute(name);
+      var whole = val.match(WHOLE);
+      if (EVENTS[lname] && whole) {
+        var p = whole[1];
+        el.addEventListener(EVENTS[lname], function (e) { var f = lookup(p, scope); if (typeof f === 'function') f(e); });
+        return;
+      }
+      if (lname === 'ref' && whole) { var f = lookup(whole[1], scope); if (typeof f === 'function') ctx.refs.push(function () { f(el); }); return; }
+      var b = { update: function () {
+        if (whole) {
+          var v = lookup(whole[1], scope);
+          if (v === undefined || v === null || (v === false && lname.indexOf('aria-') !== 0)) el.removeAttribute(name);
+          else el.setAttribute(name, String(v));
+        } else el.setAttribute(name, interp(val, scope));
+      } };
+      b.update(); ctx.bindings.push(b);
+    });
+    renderChildren(node.content || node, scope, ctx, el);
+    parent.appendChild(el);
+  }
+  function insertAfter(nodes, anchor, before) {
+    var parent = anchor.parentNode; var ref = before || anchor.nextSibling;
+    nodes.forEach(function (n) { parent.insertBefore(n, ref); });
+  }
+  function renderIf(node, scope, ctx, parent) {
+    var anchor = document.createComment('sc-if'); parent.appendChild(anchor);
+    var cur = null;
+    var b = { update: function () {
+      var on = !!lookup((node.getAttribute('value') || '').replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, ''), scope);
+      if (on && !cur) {
+        var sub = new Ctx(); var frag = document.createDocumentFragment();
+        renderChildren(node, scope, sub, frag);
+        cur = { nodes: Array.prototype.slice.call(frag.childNodes), ctx: sub };
+        insertAfter(cur.nodes, anchor);
+        flushRefs(sub);
+      } else if (!on && cur) {
+        cur.nodes.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); cur = null;
+      } else if (cur) { updateAll(cur.ctx); }
+    } };
+    ctx.bindings.push(b);
+    b.update();
+  }
+  function renderFor(node, scope, ctx, parent) {
+    var anchor = document.createComment('sc-for'); parent.appendChild(anchor);
+    var listPath = (node.getAttribute('list') || '').replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, '');
+    var as = node.getAttribute('as') || 'item';
+    var cur = [];
+    var b = { update: function () {
+      cur.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); cur = [];
+      var list = lookup(listPath, scope) || [];
+      var all = []; var subs = [];
+      list.forEach(function (item, i) {
+        var vars = { $index: i }; vars[as] = item;
+        var sub = new Ctx(); var frag = document.createDocumentFragment();
+        renderChildren(node, { vars: vars, parent: scope }, sub, frag);
+        all = all.concat(Array.prototype.slice.call(frag.childNodes)); subs.push(sub);
+      });
+      var last = anchor;
+      all.forEach(function (n) { last.parentNode.insertBefore(n, last.nextSibling); last = n; });
+      cur = all; subs.forEach(flushRefs);
+    } };
+    ctx.bindings.push(b);
+    b.update();
+  }
+  function updateAll(ctx) { ctx.bindings.forEach(function (b) { b.update(); }); }
+  function flushRefs(ctx) { var r = ctx.refs; ctx.refs = []; r.forEach(function (f) { f(); }); }
+
+  window.DCLogic = function DCLogic(props) { this.props = props || {}; };
+  window.DCLogic.prototype.setState = function (part, cb) {
+    var prev = this.state || {};
+    if (typeof part === 'function') part = part(prev, this.props);
+    this.state = Object.assign({}, prev, part);
+    this.__update && this.__update();
+    if (typeof cb === 'function') cb();
+  };
+  window.DCLogic.prototype.forceUpdate = function (cb) { this.__update && this.__update(); if (typeof cb === 'function') cb(); };
+
+  window.__dcMount = function (Component) {
+    var tpl = document.getElementById('dc-template');
+    var params = new URLSearchParams(location.search);
+    var props = {}; if (params.get('theme')) props.theme = params.get('theme');
+    var comp = new Component(props); comp.props = comp.props || props;
+    var root = { vars: {}, parent: null };
+    root.vars = comp.renderVals();
+    var ctx = new Ctx();
+    var frag = document.createDocumentFragment();
+    renderChildren(tpl.content, root, ctx, frag);
+    document.body.appendChild(frag);
+    flushRefs(ctx);
+    comp.__update = function () { root.vars = comp.renderVals(); updateAll(ctx); };
+    comp.__update();
+    if (typeof comp.componentDidMount === 'function') comp.componentDidMount();
+    window.__dc = comp;
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const theme = s.theme || this.props.theme || 'dark';
+    const mode = s.mode || 'count';
+    return {
+      themeClass: theme === 'light' ? 't-light' : 't-dark',
+      toggleTheme: () => this.setState({ theme: theme === 'light' ? 'dark' : 'light' }),
+      counting: mode === 'count', cancelled: mode === 'cancel', sent: mode === 'sent',
+      cancel: () => this.setState({ mode: 'cancel' }),
+      sendNow: () => this.setState({ mode: 'sent' }),
+      reset: () => this.setState({ mode: 'count' })
+    };
+  }
+}
+window.__dcMount(Component);
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital app · live requests</title>
+<!-- Standalone export of an approved VoWHELM design-canvas screen. Add ?theme=light to the URL for the light theme. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+.app{box-sizing:border-box;position:relative;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+.app h1,.app h2,.app h3,.app h4{font-family:Sora,system-ui,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.15;color:var(--text)}
+.app p{margin:0}
+.app a{color:var(--accent);text-decoration:none}
+.app a:hover{color:var(--accent-hover)}
+.app button{font-family:inherit;cursor:pointer;color:inherit}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.t-dark{--bg:#05080F;--bg2:#080D19;--text:#F5F7FA;--muted:#A3AFC6;--faint:#7A879F;--accent:#5FD0E8;--accent-hover:#9BE3F2;--line:rgba(255,255,255,.07);--chip-bg:rgba(255,255,255,.04);--chip-border:rgba(255,255,255,.08);--chip-shadow:none;--well:#070C18;--well-shadow:inset 0 2px 6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.04);--btn2-bg:linear-gradient(180deg,#141E34,#0C1324);--btn2-border:rgba(255,255,255,.09);--btn2-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.4);--crit:#FF6B6B;--crit-bg:rgba(255,107,107,.13);--crit-solid:linear-gradient(180deg,#FF7D7D,#E5484D);--warn:#FFB547;--warn-bg:rgba(255,181,71,.13);--safe:#3DD68C;--safe-bg:rgba(61,214,140,.12);--info-bg:rgba(95,208,232,.12);--glow1:rgba(0,168,204,.16);--glow2:rgba(42,74,134,.20);--map-bg:#081022;--map-road:rgba(143,163,204,.20);--map-road2:rgba(143,163,204,.10);--map-water:rgba(0,168,204,.10);--map-green:rgba(61,214,140,.05);--sel:rgba(95,208,232,.10);--track:rgba(255,255,255,.08)}
+.t-light{--bg:#F4F7FB;--bg2:#EDF2F8;--text:#142850;--muted:#44526F;--faint:#5A6785;--accent:#007A94;--accent-hover:#00475A;--line:rgba(20,40,80,.08);--chip-bg:linear-gradient(180deg,#FFFFFF,#EEF2F8);--chip-border:rgba(20,40,80,.08);--chip-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.06);--well:linear-gradient(180deg,#E8EEF6,#F6F9FC);--well-shadow:inset 2px 2px 5px rgba(20,40,80,.11),inset -2px -2px 5px #fff;--btn2-bg:linear-gradient(180deg,#FFFFFF,#F0F4F9);--btn2-border:rgba(20,40,80,.09);--btn2-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.08),0 10px 22px -10px rgba(20,40,80,.28);--crit:#C62828;--crit-bg:rgba(198,40,40,.08);--crit-solid:linear-gradient(180deg,#D93636,#B71C1C);--warn:#8A5300;--warn-bg:rgba(138,83,0,.09);--safe:#157347;--safe-bg:rgba(21,115,71,.09);--info-bg:rgba(0,122,148,.09);--glow1:rgba(0,168,204,.18);--glow2:rgba(42,74,134,.14);--map-bg:#E6EDF6;--map-road:#FFFFFF;--map-road2:rgba(255,255,255,.7);--map-water:rgba(0,168,204,.16);--map-green:rgba(21,115,71,.07);--sel:rgba(0,122,148,.07);--track:rgba(20,40,80,.08)}
+.t-light .only-dark,.t-dark .only-light{display:none !important}
+.t-dark .card,.t-dark .clay,.t-dark .glass{background:linear-gradient(180deg,#121B30,#0B1222);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55)}
+.t-light .card{background:linear-gradient(180deg,#FFFFFF,#F7F9FC);border:1px solid rgba(20,40,80,.07);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,80,.05),0 10px 24px -8px rgba(20,40,80,.10),0 30px 60px -30px rgba(20,40,80,.16)}
+.t-light .clay{background:linear-gradient(160deg,#FFFFFF 0%,#F1F5FB 100%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 2px 1px #fff,inset 0 -10px 18px rgba(20,40,80,.05),0 0 0 1px rgba(20,40,80,.05),0 4px 8px -2px rgba(20,40,80,.06),0 22px 40px -14px rgba(20,40,80,.20)}
+.t-light .glass{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.58));backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(20,40,80,.06),0 20px 44px -20px rgba(20,40,80,.26)}
+.t-dark .neu{background:linear-gradient(145deg,#141E35,#0A1120);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 48px rgba(0,0,0,.55)}
+.t-light .neu{background:linear-gradient(145deg,#FFFFFF,#E8EDF5);border:1px solid rgba(255,255,255,.85);box-shadow:10px 10px 24px rgba(20,40,80,.13),-10px -10px 24px #FFFFFF}
+.well{background:var(--well);box-shadow:var(--well-shadow)}
+.muted{color:var(--muted)}
+.faint{color:var(--faint)}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--chip-bg);border:1px solid var(--chip-border);box-shadow:var(--chip-shadow);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--text)}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:4px 10px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.tag-crit{background:var(--crit-bg);color:var(--crit)}
+.tag-warn{background:var(--warn-bg);color:var(--warn)}
+.tag-safe{background:var(--safe-bg);color:var(--safe)}
+.tag-info{background:var(--info-bg);color:var(--accent)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:600;font-size:15px;border:1px solid transparent;white-space:nowrap}
+.btn-p{background:linear-gradient(180deg,#2BC0DE,#00A8CC);color:#051022;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px rgba(0,168,204,.35)}
+.app a.btn-p,.app a.btn-p:hover{color:#051022}
+.app button.btn-p{color:#051022}
+.btn-s{background:var(--btn2-bg);border-color:var(--btn2-border);box-shadow:var(--btn2-shadow);color:var(--text)}
+.app a.btn-s,.app a.btn-s:hover,.app button.btn-s{color:var(--text)}
+.btn-c{background:var(--crit-solid);color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 28px rgba(229,72,77,.35)}
+.app button.btn-c,.app a.btn-c,.app a.btn-c:hover{color:#FFFFFF}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--btn2-bg);border:1px solid var(--btn2-border);box-shadow:var(--btn2-shadow);color:var(--text);padding:0;font-size:18px;font-weight:600}
+.switch{position:relative;width:48px;height:28px;flex:none;border-radius:999px;border:0;padding:0;background:var(--track);box-shadow:var(--well-shadow)}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .15s}
+.switch[aria-checked="true"]{background:linear-gradient(180deg,#2BC0DE,#00A8CC)}
+.switch[aria-checked="true"]:after{left:23px}
+.row{display:flex;align-items:center}
+.ic{flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
+.hr{height:1px;background:var(--line)}
+
+.app{container-type:inline-size}
+.shell{display:flex;flex-wrap:wrap;min-height:1000px}
+.side{flex:1 1 240px;max-width:256px;padding:24px 16px;border-right:1px solid var(--line);background:var(--bg2);display:flex;flex-direction:column;gap:6px}
+.navi{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:500;font-size:14.5px}
+.app a.navi{color:var(--muted)}
+.app a.navi.on{color:var(--text);background:var(--sel)}
+.app a.navi.on svg{color:var(--accent)}
+.navs{display:flex;flex-direction:column;gap:2px;margin-top:22px}
+.cnt{margin-left:auto;font-size:12px;font-weight:600;border-radius:7px;padding:1px 8px;background:var(--crit-bg);color:var(--crit)}
+.main{flex:999 1 560px;min-width:0;padding:28px 36px 48px;position:relative}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:24px}
+.req{border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.fact{border-radius:14px;padding:14px 16px}
+.fact span{display:block;font-size:12.5px;color:var(--faint)}
+.fact b{display:block;font-size:15px;font-weight:600;margin-top:3px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.acts .btn{min-height:56px;font-size:16px;flex:1 1 200px}
+.panel{border-radius:22px;padding:22px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.bar{height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#00A8CC,#5FD0E8)}
+.avail{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.num{font-family:Sora,sans-serif;font-size:24px;font-weight:600;min-width:34px;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{border-radius:16px;padding:14px}
+.kpi b{display:block;font-family:Sora,sans-serif;font-size:22px;font-weight:600}
+.kpi span{font-size:12.5px;color:var(--faint)}
+.reasons{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.reasons button{min-height:44px}
+@container (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:860px){
+ .side{max-width:none;flex-basis:100%;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px}
+ .navs{flex-direction:row;margin-top:0;overflow-x:auto;width:100%}
+ .navs .navi{white-space:nowrap}
+ .side-foot{display:none}
+ .main{padding:20px 16px 40px}
+ .req{padding:20px}
+ .facts{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<template id="dc-template">
+<div class="app {{themeClass}}">
+<div class="shell">
+<aside class="side">
+<div class="row" style="gap: 12px; padding: 4px 8px">
+<img class="only-dark" src="../assets/mark-dark.png" alt="VoWHELM" style="height: 34px; display: block">
+<img class="only-light" src="../assets/mark-light.png" alt="VoWHELM" style="height: 34px; display: block">
+<div><p style="font-family: Sora, sans-serif; font-weight: 600; font-size: 15px">VoWHELM Hospital</p><p class="faint" style="font-size: 12.5px">[Hospital name] · ER desk</p></div>
+</div>
+<nav class="navs" aria-label="Hospital">
+<a class="navi on" href="#live"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"></path></svg>Live requests<span class="cnt">1</span></a>
+<a class="navi" href="#incoming"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h2"></path><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-2"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle><path d="M9 18h6"></path></svg>Incoming patients</a>
+<a class="navi" href="#beds"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18V6M2 14h20v4M22 14v-2a3 3 0 0 0-3-3h-8v5"></path><circle cx="6.5" cy="10.5" r="2"></circle></svg>Beds and doctors</a>
+<a class="navi" href="#handovers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Handovers</a>
+<a class="navi" href="#team"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 21a7 7 0 0 1 14 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a7 7 0 0 1 4 6.5"></path></svg>Staff on duty</a>
+<a class="navi" href="#settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Settings</a>
+</nav>
+<div class="side-foot" style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<div class="card" style="border-radius: 16px; padding: 14px">
+<div class="row" style="justify-content: space-between; gap: 10px"><div><p style="font-weight: 600; font-size: 14px">Accepting patients</p><p class="faint" style="font-size: 12.5px">Visible to ambulances</p></div><button class="switch" type="button" role="switch" aria-checked="{{accepting}}" aria-label="Accepting patients" onClick="{{toggleAccepting}}"></button></div>
+</div>
+<div class="row" style="gap: 10px; padding: 4px 8px"><span class="ic well" style="width: 36px; height: 36px; font-size: 13px; font-weight: 600; color: var(--accent)">DN</span><div><p style="font-size: 14px; font-weight: 600">[Duty nurse]</p><p class="faint" style="font-size: 12.5px">ER coordinator</p></div></div>
+</div>
+</aside>
+
+<main class="main" id="live">
+<div style="position: absolute; width: 640px; height: 640px; right: -200px; top: -260px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow1), transparent); pointer-events: none" aria-hidden="true"></div>
+<div class="top" style="position: relative">
+<div><h1 style="font-size: 30px">Live requests</h1><p class="faint" style="font-size: 14px; margin-top: 4px">Emergency desk · availability updated 3 min ago</p></div>
+<div class="row" style="gap: 10px; flex-wrap: wrap">
+<span class="tag tag-safe" style="padding: 8px 12px"><span class="dot"></span>{{acceptLabel}}</span>
+<button class="icon-btn" type="button" onClick="{{toggleTheme}}" aria-label="Switch light or dark theme"><svg class="only-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><svg class="only-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+</div>
+</div>
+
+<div class="grid" style="position: relative">
+<div class="col">
+
+<section class="req clay" aria-label="New patient request">
+<div class="row" style="justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<span class="tag tag-crit"><span class="dot"></span>New request · severe</span>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ true }}"><span class="row" style="gap: 8px; font-size: 14px"><span class="faint">Respond in</span><b class="mono" style="font-size: 18px; color: var(--crit)">0:42</b></span></sc-if>
+</div>
+<h2 style="font-size: 30px; margin-top: 18px">Can you take this patient?</h2>
+<p class="muted" style="margin-top: 6px">Two-wheeler crash detected by the helmet at 21:42. Ambulance is with the patient.</p>
+<div class="facts">
+<div class="fact well"><span>Injury signal</span><b>Severe impact, rider not responding</b></div>
+<div class="fact well"><span>Patient</span><b>Adult male · blood group B+ on file</b></div>
+<div class="fact well"><span>Ambulance</span><b>BLS · [Vehicle no.]</b></div>
+<div class="fact well"><span>Arrival</span><b class="mono">ETA 9 min · 4.2 km</b></div>
+</div>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ true }}">
+<div class="acts"><button class="btn btn-p" type="button" onClick="{{accept}}">Yes, bed free</button><button class="btn btn-s" type="button" onClick="{{decline}}">Not now</button></div>
+</sc-if>
+<sc-if value="{{isAccepted}}" hint-placeholder-val="{{ false }}">
+<div class="row" style="gap: 14px; margin-top: 24px; padding: 16px; border-radius: 16px; background: var(--safe-bg); flex-wrap: wrap">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--safe)" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+<div style="flex: 1; min-width: 200px"><p style="font-weight: 600">Accepted. The ambulance is routing to you.</p><p class="muted" style="font-size: 14px">Trauma team alerted · ER bed 3 held</p></div>
+<button class="btn btn-s" type="button" onClick="{{reset}}">Undo</button>
+</div>
+</sc-if>
+<sc-if value="{{isDeclined}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 22px"><p style="font-weight: 600">Tell the ambulance why, so it can go elsewhere faster</p>
+<div class="reasons"><button class="btn btn-s" type="button" onClick="{{reset}}">No ER bed</button><button class="btn btn-s" type="button" onClick="{{reset}}">No specialist on duty</button><button class="btn btn-s" type="button" onClick="{{reset}}">CT scanner down</button><button class="btn btn-s" type="button" onClick="{{reset}}">Other</button></div></div>
+</sc-if>
+</section>
+
+<section class="panel card" id="incoming">
+<div class="ph"><h3 style="font-size: 18px">Incoming patients</h3><span class="faint" style="font-size: 13px">2 on the way</span></div>
+<div class="prow">
+<div><div class="row" style="gap: 10px; flex-wrap: wrap"><b class="mono" style="font-size: 14px">INC-0039</b><span class="tag tag-crit"><span class="dot"></span>Severe</span><span class="faint" style="font-size: 13.5px">Two-wheeler crash · ALS</span></div><div class="bar"><i style="width: 82%"></i></div></div>
+<div style="text-align: right"><b class="mono" style="font-size: 18px">4 min</b><p class="faint" style="font-size: 12.5px">Arriving</p></div>
+</div>
+<div class="prow">
+<div><div class="row" style="gap: 10px; flex-wrap: wrap"><b class="mono" style="font-size: 14px">INC-0035</b><span class="tag tag-warn"><span class="dot"></span>Probable</span><span class="faint" style="font-size: 13.5px">Two-wheeler crash · BLS</span></div><div class="bar"><i style="width: 36%"></i></div></div>
+<div style="text-align: right"><b class="mono" style="font-size: 18px">15 min</b><p class="faint" style="font-size: 12.5px">En route</p></div>
+</div>
+</section>
+
+<section class="kpis">
+<div class="kpi card"><b>6</b><span>Requests today</span></div>
+<div class="kpi card"><b>4</b><span>Accepted</span></div>
+<div class="kpi card"><b class="mono">38 s</b><span>Avg. response</span></div>
+</section>
+</div>
+
+<div class="col">
+<section class="panel glass" id="beds">
+<div class="ph"><h3 style="font-size: 18px">Availability</h3><span class="faint" style="font-size: 13px">Shared live</span></div>
+<div class="avail"><div><p style="font-weight: 600">ER beds free</p><p class="faint" style="font-size: 13px">Trauma bay included</p></div><div class="row" style="gap: 8px"><button class="icon-btn" type="button" onClick="{{erMinus}}" aria-label="One fewer ER bed">−</button><span class="num">{{er}}</span><button class="icon-btn" type="button" onClick="{{erPlus}}" aria-label="One more ER bed">+</button></div></div>
+<div class="avail"><div><p style="font-weight: 600">ICU beds free</p></div><div class="row" style="gap: 8px"><button class="icon-btn" type="button" onClick="{{icuMinus}}" aria-label="One fewer ICU bed">−</button><span class="num">{{icu}}</span><button class="icon-btn" type="button" onClick="{{icuPlus}}" aria-label="One more ICU bed">+</button></div></div>
+<div class="avail"><div><p style="font-weight: 600">Ventilators free</p></div><div class="row" style="gap: 8px"><button class="icon-btn" type="button" aria-label="One fewer ventilator">−</button><span class="num">2</span><button class="icon-btn" type="button" aria-label="One more ventilator">+</button></div></div>
+</section>
+
+<section class="panel card" id="team">
+<div class="ph"><h3 style="font-size: 18px">Doctors on duty</h3><span class="faint" style="font-size: 13px">Until 08:00</span></div>
+<div class="avail"><p style="font-weight: 500">Trauma surgeon</p><button class="switch" type="button" role="switch" aria-checked="{{d0}}" aria-label="Trauma surgeon on duty" onClick="{{td0}}"></button></div>
+<div class="avail"><p style="font-weight: 500">Neurosurgeon</p><button class="switch" type="button" role="switch" aria-checked="{{d1}}" aria-label="Neurosurgeon on duty" onClick="{{td1}}"></button></div>
+<div class="avail"><p style="font-weight: 500">Orthopaedic surgeon</p><button class="switch" type="button" role="switch" aria-checked="{{d2}}" aria-label="Orthopaedic surgeon on duty" onClick="{{td2}}"></button></div>
+<div class="avail"><p style="font-weight: 500">Anaesthetist</p><button class="switch" type="button" role="switch" aria-checked="{{d3}}" aria-label="Anaesthetist on duty" onClick="{{td3}}"></button></div>
+</section>
+
+<section class="panel card" style="display: flex; gap: 14px; align-items: flex-start">
+<span class="ic tag-info" style="width: 38px; height: 38px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+<div><p style="font-weight: 600">Cashless scheme</p><p class="muted" style="font-size: 14px; margin-top: 2px">Road-accident victims are covered up to ₹1.5 lakh for 7 days at designated hospitals.</p></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</div>
+</template>
+<script>
+/* Minimal standalone runtime for VoWHELM design-canvas screens.
+   Renders the <template id="dc-template"> markup with the Component class below it.
+   Supports: {{path}} text and attribute holes, <sc-if value>, <sc-for list as>,
+   on* event attributes, ref callbacks, setState / forceUpdate, componentDidMount.
+   Open the page with ?theme=light to start in the light theme. */
+(function () {
+  'use strict';
+  var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onmouseenter: 'mouseenter', onmouseleave: 'mouseleave', onchange: 'change', oninput: 'input', onfocus: 'focus', onblur: 'blur', onkeydown: 'keydown', onsubmit: 'submit' };
+
+  function literal(p) {
+    if (p === 'true') return { v: true };
+    if (p === 'false') return { v: false };
+    if (p === 'null') return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(p)) return { v: parseFloat(p) };
+    if (/^'.*'$|^".*"$/.test(p)) return { v: p.slice(1, -1) };
+    return null;
+  }
+  function lookup(path, scope) {
+    var lit = literal(path); if (lit) return lit.v;
+    var parts = path.split('.');
+    var cur = scope;
+    while (cur && !(parts[0] in cur.vars)) cur = cur.parent;
+    if (!cur) return undefined;
+    var v = cur.vars[parts[0]];
+    for (var i = 1; i < parts.length && v != null; i++) v = v[parts[i]];
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(p, scope); return v == null ? '' : String(v); });
+  }
+
+  function Ctx() { this.bindings = []; this.refs = []; }
+
+  function renderChildren(src, scope, ctx, parent) {
+    for (var c = src.firstChild; c; c = c.nextSibling) renderNode(c, scope, ctx, parent);
+  }
+  function renderNode(node, scope, ctx, parent) {
+    if (node.nodeType === 3) {
+      var t = document.createTextNode(node.nodeValue);
+      if (node.nodeValue.indexOf('{{') >= 0) {
+        var tpl = node.nodeValue;
+        var b = { update: function () { t.nodeValue = interp(tpl, scope); } };
+        b.update(); ctx.bindings.push(b);
+      }
+      parent.appendChild(t); return;
+    }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-if') return renderIf(node, scope, ctx, parent);
+    if (tag === 'sc-for') return renderFor(node, scope, ctx, parent);
+    var el = node.cloneNode(false);
+    var attrs = Array.prototype.slice.call(node.attributes);
+    attrs.forEach(function (a) {
+      var name = a.name, val = a.value, lname = name.toLowerCase();
+      if (lname.indexOf('hint-') === 0) { el.removeAttribute(name); return; }
+      if (val.indexOf('{{') < 0) return;
+      el.removeAttribute(name);
+      var whole = val.match(WHOLE);
+      if (EVENTS[lname] && whole) {
+        var p = whole[1];
+        el.addEventListener(EVENTS[lname], function (e) { var f = lookup(p, scope); if (typeof f === 'function') f(e); });
+        return;
+      }
+      if (lname === 'ref' && whole) { var f = lookup(whole[1], scope); if (typeof f === 'function') ctx.refs.push(function () { f(el); }); return; }
+      var b = { update: function () {
+        if (whole) {
+          var v = lookup(whole[1], scope);
+          if (v === undefined || v === null || (v === false && lname.indexOf('aria-') !== 0)) el.removeAttribute(name);
+          else el.setAttribute(name, String(v));
+        } else el.setAttribute(name, interp(val, scope));
+      } };
+      b.update(); ctx.bindings.push(b);
+    });
+    renderChildren(node.content || node, scope, ctx, el);
+    parent.appendChild(el);
+  }
+  function insertAfter(nodes, anchor, before) {
+    var parent = anchor.parentNode; var ref = before || anchor.nextSibling;
+    nodes.forEach(function (n) { parent.insertBefore(n, ref); });
+  }
+  function renderIf(node, scope, ctx, parent) {
+    var anchor = document.createComment('sc-if'); parent.appendChild(anchor);
+    var cur = null;
+    var b = { update: function () {
+      var on = !!lookup((node.getAttribute('value') || '').replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, ''), scope);
+      if (on && !cur) {
+        var sub = new Ctx(); var frag = document.createDocumentFragment();
+        renderChildren(node, scope, sub, frag);
+        cur = { nodes: Array.prototype.slice.call(frag.childNodes), ctx: sub };
+        insertAfter(cur.nodes, anchor);
+        flushRefs(sub);
+      } else if (!on && cur) {
+        cur.nodes.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); cur = null;
+      } else if (cur) { updateAll(cur.ctx); }
+    } };
+    ctx.bindings.push(b);
+    b.update();
+  }
+  function renderFor(node, scope, ctx, parent) {
+    var anchor = document.createComment('sc-for'); parent.appendChild(anchor);
+    var listPath = (node.getAttribute('list') || '').replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, '');
+    var as = node.getAttribute('as') || 'item';
+    var cur = [];
+    var b = { update: function () {
+      cur.forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); }); cur = [];
+      var list = lookup(listPath, scope) || [];
+      var all = []; var subs = [];
+      list.forEach(function (item, i) {
+        var vars = { $index: i }; vars[as] = item;
+        var sub = new Ctx(); var frag = document.createDocumentFragment();
+        renderChildren(node, { vars: vars, parent: scope }, sub, frag);
+        all = all.concat(Array.prototype.slice.call(frag.childNodes)); subs.push(sub);
+      });
+      var last = anchor;
+      all.forEach(function (n) { last.parentNode.insertBefore(n, last.nextSibling); last = n; });
+      cur = all; subs.forEach(flushRefs);
+    } };
+    ctx.bindings.push(b);
+    b.update();
+  }
+  function updateAll(ctx) { ctx.bindings.forEach(function (b) { b.update(); }); }
+  function flushRefs(ctx) { var r = ctx.refs; ctx.refs = []; r.forEach(function (f) { f(); }); }
+
+  window.DCLogic = function DCLogic(props) { this.props = props || {}; };
+  window.DCLogic.prototype.setState = function (part, cb) {
+    var prev = this.state || {};
+    if (typeof part === 'function') part = part(prev, this.props);
+    this.state = Object.assign({}, prev, part);
+    this.__update && this.__update();
+    if (typeof cb === 'function') cb();
+  };
+  window.DCLogic.prototype.forceUpdate = function (cb) { this.__update && this.__update(); if (typeof cb === 'function') cb(); };
+
+  window.__dcMount = function (Component) {
+    var tpl = document.getElementById('dc-template');
+    var params = new URLSearchParams(location.search);
+    var props = {}; if (params.get('theme')) props.theme = params.get('theme');
+    var comp = new Component(props); comp.props = comp.props || props;
+    var root = { vars: {}, parent: null };
+    root.vars = comp.renderVals();
+    var ctx = new Ctx();
+    var frag = document.createDocumentFragment();
+    renderChildren(tpl.content, root, ctx, frag);
+    document.body.appendChild(frag);
+    flushRefs(ctx);
+    comp.__update = function () { root.vars = comp.renderVals(); updateAll(ctx); };
+    comp.__update();
+    if (typeof comp.componentDidMount === 'function') comp.componentDidMount();
+    window.__dc = comp;
+  };
+})();
+
+</script>
+<script>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const theme = s.theme || this.props.theme || 'dark';
+    const req = s.req || 'new';
+    const er = s.er === undefined ? 4 : s.er;
+    const icu = s.icu === undefined ? 1 : s.icu;
+    const docs = s.docs || [true, false, true, true];
+    const accepting = s.accepting === undefined ? true : s.accepting;
+    const flip = (i) => () => { const d = docs.slice(); d[i] = !d[i]; this.setState({ docs: d }); };
+    return {
+      themeClass: theme === 'light' ? 't-light' : 't-dark',
+      toggleTheme: () => this.setState({ theme: theme === 'light' ? 'dark' : 'light' }),
+      isNew: req === 'new', isAccepted: req === 'accepted', isDeclined: req === 'declined',
+      accept: () => this.setState({ req: 'accepted' }),
+      decline: () => this.setState({ req: 'declined' }),
+      reset: () => this.setState({ req: 'new' }),
+      er: er, icu: icu,
+      erMinus: () => this.setState({ er: Math.max(0, er - 1) }), erPlus: () => this.setState({ er: er + 1 }),
+      icuMinus: () => this.setState({ icu: Math.max(0, icu - 1) }), icuPlus: () => this.setState({ icu: icu + 1 }),
+      d0: docs[0], d1: docs[1], d2: docs[2], d3: docs[3],
+      td0: flip(0), td1: flip(1), td2: flip(2), td3: flip(3),
+      accepting: accepting,
+      acceptLabel: accepting ? 'Accepting patients' : 'Paused',
+      toggleAccepting: () => this.setState({ accepting: !accepting })
+    };
+  }
+}
+window.__dcMount(Component);
+</script>
+</body>
+</html>
