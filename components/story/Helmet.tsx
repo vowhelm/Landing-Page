@@ -280,7 +280,11 @@ function liveryUVs(indexed: THREE.BufferGeometry) {
 // Visor window, sphere angles (front = phi π/2)
 const VIS = { phi: 1.0, th0: 0.92, th1: 1.92 };
 
-export function Helmet({ lite = false }: { lite?: boolean }) {
+/**
+ * `override` swaps every material (used for the hologram on the about page);
+ * `clip` adds clipping planes to the real materials (used for the scanner sweep).
+ */
+export function Helmet({ lite = false, override, clip }: { lite?: boolean; override?: THREE.Material; clip?: THREE.Plane[] }) {
   const [wordmark, mark] = useTexture(["/brand/wordmark-dark.png", "/brand/mark-dark.png"]);
 
   const g = useMemo(() => {
@@ -321,6 +325,9 @@ export function Helmet({ lite = false }: { lite?: boolean }) {
       dark: new THREE.MeshStandardMaterial({ color: "#0b0c0f", metalness: 0.5, roughness: 0.4 }),
     };
   }, [wordmark, mark, lite]);
+  useMemo(() => {
+    if (clip) Object.values(mats).forEach((m) => (m.clippingPlanes = clip));
+  }, [mats, clip]);
 
   const facing = (p: THREE.Vector3) => {
     const o = new THREE.Object3D();
@@ -331,17 +338,17 @@ export function Helmet({ lite = false }: { lite?: boolean }) {
 
   return (
     <group>
-      <mesh geometry={g.shell} material={mats.shell} castShadow />
-      <mesh geometry={g.inner} material={mats.inner} />
-      <mesh geometry={g.visor} material={mats.visor} />
-      <mesh geometry={g.visorTop} material={mats.rubber} />
-      <mesh geometry={g.visorBot} material={mats.rubber} />
+      <mesh geometry={g.shell} material={override ?? mats.shell} castShadow />
+      <mesh geometry={g.inner} material={override ?? mats.inner} />
+      <mesh geometry={g.visor} material={override ?? mats.visor} />
+      <mesh geometry={g.visorTop} material={override ?? mats.rubber} />
+      <mesh geometry={g.visorBot} material={override ?? mats.rubber} />
       {g.pivots.map((p, i) => (
         <group key={i} position={p} rotation={facing(p)}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.silver}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} material={override ?? mats.silver}>
             <cylinderGeometry args={[0.075, 0.085, 0.03, 40]} />
           </mesh>
-          <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.018]} material={mats.dark}>
+          <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.018]} material={override ?? mats.dark}>
             <cylinderGeometry args={[0.04, 0.04, 0.02, 32]} />
           </mesh>
         </group>

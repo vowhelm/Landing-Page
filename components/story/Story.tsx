@@ -127,7 +127,7 @@ export function Story() {
           <ul className="ch-list">
             <li>VoWHELM ops desk</li>
             <li>112 / 108 emergency lines</li>
-            <li>Traffic police</li>
+            <li>Police</li>
             <li>Nearest hospital with a free ER bed</li>
             <li>Cashless-treatment insurer</li>
             <li>Three nearest ambulances</li>

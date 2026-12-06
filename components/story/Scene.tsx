@@ -7,11 +7,10 @@ import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
 import { Helmet } from "./Helmet";
 import { City } from "./City";
+import { RiderBike } from "./RiderBike";
 import { T, cameraAt, heroLayout, markerPose, sm } from "./timeline";
 
 export type StoryState = { progress: number };
-
-const lerpAngle = (a: number, b: number, t: number) => a + (Math.atan2(Math.sin(b - a), Math.cos(b - a))) * t;
 
 /** The helmet: big studio hero first, then the rider's marker in the city. */
 function HelmetActor({ story, lite }: { story: StoryState; lite: boolean }) {
@@ -36,17 +35,15 @@ function HelmetActor({ story, lite }: { story: StoryState; lite: boolean }) {
     const heroPos = hero.pos.clone();
     heroPos.y += Math.sin(t * 1.1) * 0.05;
 
+    // Drop: the helmet flies from the studio shot down onto the waiting rider's head.
     const m = markerPose(p);
-    const b = sm(T.heroEnd, T.dropEnd - 0.02, p);
+    const b = sm(T.heroEnd, T.dropEnd, p);
     g.position.copy(heroPos).lerp(m.pos, b);
-    // arc the drop so the helmet sweeps down into the city instead of sliding diagonally
-    g.position.y += Math.sin(Math.PI * b) * 1.2;
-    g.scale.setScalar(THREE.MathUtils.lerp(hero.scale, m.scale, sm(T.heroEnd, T.dropEnd - 0.04, p)));
-    g.rotation.set(
-      THREE.MathUtils.lerp(heroRotX, m.rot.x, b),
-      lerpAngle(heroRotY, m.rot.y, b),
-      THREE.MathUtils.lerp(0, m.rot.z, b),
-    );
+    // arc the flight so it sweeps down and settles from above, instead of sliding diagonally
+    g.position.y += Math.sin(Math.PI * Math.min(1, b * 1.05)) * 1.4;
+    g.scale.setScalar(THREE.MathUtils.lerp(hero.scale, m.scale, sm(T.heroEnd, T.dropEnd - 0.03, p)));
+    const heroQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(heroRotX, heroRotY, 0, "YXZ"));
+    g.quaternion.copy(heroQuat.slerp(m.quat, b));
     if (shadow.current) shadow.current.visible = p < T.heroEnd + 0.02;
     if (shadow.current) shadow.current.position.set(hero.pos.x, hero.pos.y - 1.05 * hero.scale, hero.pos.z);
   });
@@ -111,6 +108,7 @@ export default function Scene({ story, lite, active = true }: { story: StoryStat
         <CameraRig story={story} />
         <HelmetActor story={story} lite={lite} />
         <City story={story} />
+        <RiderBike story={story} />
         {!lite && (
           <EffectComposer>
             <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.8} radius={0.7} />

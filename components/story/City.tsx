@@ -5,8 +5,8 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { Grid, Html } from "@react-three/drei";
 import type { StoryState } from "./Scene";
-import { AMBULANCES, CRASH, CRASH_U, DISPATCH_ROUTE, HANDOVER_ROUTE, NODES, ROAD, STREETS_X, STREETS_Z, buildings } from "./world";
-import { REST, T, ambulancePose, lin, sm } from "./timeline";
+import { AMBULANCES, CRASH, DISPATCH_ROUTE, HANDOVER_ROUTE, NODES, ROAD, STREETS_X, STREETS_Z, buildings } from "./world";
+import { REST, T, ambulancePose, lin, rideU, sm } from "./timeline";
 
 const CYAN = new THREE.Color("#5FD0E8");
 const GLOW = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k); // >1 so bloom picks it up
@@ -277,11 +277,11 @@ export function City({ story }: { story: StoryState }) {
     const time = s.clock.elapsedTime;
 
     // rider's light trail along the highway, up to the crash
-    const u = THREE.MathUtils.lerp(0.02, CRASH_U, lin(T.rideStart, T.crash, p));
+    const u = rideU(p);
     const trailOn = 1 - sm(0.36, 0.42, p);
     if (refs.trail.current) {
       trailGeo.setDrawRange(Math.max(0, Math.floor(trailSegs * (u - 0.12))) * 6, Math.floor(trailSegs * Math.min(0.12, u)) * 6);
-      (refs.trail.current.material as THREE.MeshBasicMaterial).opacity = trailOn * (p > T.rideStart ? 1 : 0);
+      (refs.trail.current.material as THREE.MeshBasicMaterial).opacity = trailOn * lin(T.rideStart, T.rideStart + 0.02, p);
     }
 
     // impact shockwave + crash beacon

@@ -154,6 +154,7 @@ export function AboutSection() {
           ))}
         </div>
         <p className="made reveal">Made in India, for every road in India.</p>
+        <p className="reveal" style={{ marginTop: 28 }}><a className="pill pill-ghost" href="/about">Read our story <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
   );
@@ -216,9 +217,9 @@ export function Footer() {
           <p style={{ marginTop: 10, fontSize: 14 }}><a className="link" href="mailto:contact@vowhelm.com">contact@vowhelm.com</a> · <a className="link" href="tel:+918102234312">+91 81022 34312</a></p>
         </div>
         <nav aria-label="Footer" className="foot-links">
-          <div><h4>Story</h4><a href="#story">The golden hour</a><a href="#network">The network</a><a href="#why">Why VoWHELM</a><a href="#faq">FAQ</a></div>
-          <div><h4>Partners</h4><a href="#hospitals">Hospitals</a><a href="#drivers">Ambulance drivers</a><a href="#join">Insurers</a><a href="#join">Riders</a></div>
-          <div><h4>Company</h4><a href="#about">About</a><a href="#join">Contact</a></div>
+          <div><h4>Story</h4><a href="/#story">The golden hour</a><a href="/#network">The network</a><a href="/#why">Why VoWHELM</a><a href="/#faq">FAQ</a></div>
+          <div><h4>Partners</h4><a href="/#hospitals">Hospitals</a><a href="/#drivers">Ambulance drivers</a><a href="/#join">Insurers</a><a href="/#join">Riders</a></div>
+          <div><h4>Company</h4><a href="/about">About</a><a href="/#join">Contact</a></div>
         </nav>
       </div>
       <div className="wrap legal"><span>© 2026 VoWHELM Pvt. Ltd. · DPIIT recognition DIPP213151</span><span>Made in India</span></div>

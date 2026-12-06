@@ -3,7 +3,8 @@
  * so scrubbing forwards and backwards always gives the same picture.
  */
 import * as THREE from "three";
-import { AMBULANCES, CRASH, CRASH_U, DISPATCH_ROUTE, HANDOVER_ROUTE, HOSPITAL, ROAD } from "./world";
+import { AMBULANCES, BIKE_REST, CAR_HALF, CRASH, CRASH_U, DISPATCH_ROUTE, HANDOVER_ROUTE, HOSPITAL, REST, ROAD } from "./world";
+export { REST };
 
 export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 export const sm = (a: number, b: number, x: number) => {
@@ -15,8 +16,8 @@ export const lin = (a: number, b: number, x: number) => clamp01((x - a) / (b - a
 /** Key moments. */
 export const T = {
   heroEnd: 0.07,
-  dropEnd: 0.18,
-  rideStart: 0.11,
+  dropEnd: 0.165, // helmet settles on the rider's head
+  rideStart: 0.175, // bike pulls away
   crash: 0.285,
   tumbleEnd: 0.31,
   signal: [0.395, 0.52] as const,
@@ -40,42 +41,78 @@ export const CHAPTERS = {
   network: [0.9, 0.93, 0.999, 1], // stays visible to the end
 } as const;
 
-const tmp = new THREE.Vector3();
+/* ---------- rider, bike and helmet ---------- */
+const L = ROAD.getLength();
+const U0 = 0.035; // where the rider waits for the helmet
+const U_HIT = CRASH_U - (0.9 + CAR_HALF) / L; // bike centre when the front wheel meets the car's side
+const Y = new THREE.Vector3(0, 1, 0);
+const X = new THREE.Vector3(1, 0, 0);
+const Z = new THREE.Vector3(0, 0, 1);
+const qFrom = (yaw: number, roll = 0, pitch = 0) =>
+  new THREE.Quaternion().setFromAxisAngle(Y, yaw).multiply(new THREE.Quaternion().setFromAxisAngle(Z, roll)).multiply(new THREE.Quaternion().setFromAxisAngle(X, pitch));
+const headingAt = (u: number) => {
+  const t = ROAD.getTangentAt(THREE.MathUtils.clamp(u, 0, 1));
+  return Math.atan2(t.x, t.z);
+};
 
-/** The helmet as the rider's marker in the city (after the hero shot). */
-export function markerPose(p: number) {
-  const pos = new THREE.Vector3();
-  const rot = new THREE.Euler();
-  let scale = 0.34;
-  if (p < T.crash) {
-    const u = THREE.MathUtils.lerp(0.02, CRASH_U, lin(T.rideStart, T.crash, p));
-    ROAD.getPointAt(u, pos);
-    const t = ROAD.getTangentAt(u, tmp);
-    pos.y = 0.42;
-    rot.set(0.08, Math.atan2(t.x, t.z), Math.sin(u * 40) * 0.05);
-  } else {
-    const t = ROAD.getTangentAt(CRASH_U, tmp).clone();
-    const side = new THREE.Vector3(t.z, 0, -t.x).normalize();
-    const k = sm(T.crash, T.tumbleEnd, p);
-    pos.copy(CRASH).addScaledVector(side, 1.4 * k).addScaledVector(t, 0.8 * k);
-    pos.y = 0.42 + Math.sin(Math.PI * k) * 0.9 - 0.14 * k;
-    rot.set(0.08 + k * Math.PI * 2.4, Math.atan2(t.x, t.z) + k * 1.1, k * 1.45);
-    // The network finale: the helmet rises upright above the city, the pillar of the network.
-    const r = sm(T.rise[0], T.rise[1], p);
-    if (r > 0) {
-      pos.y = THREE.MathUtils.lerp(pos.y, 4.2, r);
-      rot.set(rot.x * (1 - r), rot.y + r * (p - T.rise[0]) * 12, rot.z * (1 - r));
-      scale = THREE.MathUtils.lerp(scale, 2.4, r);
-    }
-  }
-  return { pos, rot, scale };
+/** Distance along the road: waits, then pulls away and keeps accelerating until the impact. */
+export function rideU(p: number) {
+  const t = lin(T.rideStart, T.crash, p);
+  return U0 + (U_HIT - U0) * (0.45 * t + 0.55 * t * t);
 }
 
-export const SIDE = (() => {
-  const t = ROAD.getTangentAt(CRASH_U);
-  return new THREE.Vector3(t.z, 0, -t.x).normalize();
-})();
-export const REST = CRASH.clone().addScaledVector(SIDE, 1.4).addScaledVector(ROAD.getTangentAt(CRASH_U), 0.8);
+function ridingPose(p: number) {
+  const u = rideU(p);
+  const pos = ROAD.getPointAt(u).setY(0);
+  const h = headingAt(u);
+  const turn = headingAt(u + 0.01) - h;
+  const speed = lin(T.rideStart, T.rideStart + 0.04, p);
+  const lean = THREE.MathUtils.clamp(-turn * 9, -0.4, 0.4) * speed;
+  return { pos, quat: qFrom(h, lean), heading: h };
+}
+
+const HIT = ridingPose(T.crash);
+const BIKE_DOWN = qFrom(HIT.heading + 0.7, -1.42);
+const RIDER_DOWN = qFrom(HIT.heading + 1.1, -1.45);
+
+export function bikePose(p: number) {
+  if (p < T.crash) return ridingPose(p);
+  const k = sm(T.crash, T.crash + 0.022, p);
+  const pos = HIT.pos.clone().lerp(BIKE_REST, k);
+  pos.y = 0.17 * k;
+  const quat = HIT.quat.clone().slerp(BIKE_DOWN, k).multiply(new THREE.Quaternion().setFromAxisAngle(X, Math.sin(Math.PI * k) * 0.45));
+  return { pos, quat, heading: HIT.heading };
+}
+
+export function riderPose(p: number) {
+  if (p < T.crash) return ridingPose(p);
+  const k = sm(T.crash, T.tumbleEnd, p);
+  const pos = HIT.pos.clone().lerp(REST, k);
+  pos.y = Math.sin(Math.PI * k) * 1.6 + 0.24 * k; // high enough to clear the car's roof
+  // thrown forward over the car: one forward roll on the way to the roadside
+  const quat = HIT.quat.clone().slerp(RIDER_DOWN, k).multiply(new THREE.Quaternion().setFromAxisAngle(X, Math.PI * 2 * k));
+  return { pos, quat, heading: HIT.heading };
+}
+
+/** Head position in the rider's frame, and the helmet scale that fits it. */
+export const HEAD_LOCAL = new THREE.Vector3(0, 1.47, 0.24);
+export const HEAD_SCALE = 0.125;
+const HEAD_TILT = new THREE.Quaternion().setFromAxisAngle(X, 0.12);
+
+/** The helmet in the city: on the rider's head, then (finale) rising above the network as its pillar. */
+export function markerPose(p: number) {
+  const r = riderPose(p);
+  const pos = HEAD_LOCAL.clone().applyQuaternion(r.quat).add(r.pos);
+  const quat = r.quat.clone().multiply(HEAD_TILT);
+  let scale = HEAD_SCALE;
+  const rise = sm(T.rise[0], T.rise[1], p);
+  if (rise > 0) {
+    pos.lerp(REST.clone().setY(4.2), rise);
+    quat.slerp(qFrom(HIT.heading + (p - T.rise[0]) * 12), rise);
+    scale = THREE.MathUtils.lerp(HEAD_SCALE, 2.4, rise);
+  }
+  return { pos, quat, scale };
+}
 
 /** The accepting ambulance. */
 export function ambulancePose(p: number) {
@@ -122,14 +159,16 @@ const hero: Shot = () => ({
   pos: HERO_ORIGIN.clone().add(new THREE.Vector3(0, 0.3, HERO_DIST)),
   look: HERO_ORIGIN.clone().add(new THREE.Vector3(0, 0.3, 0)),
 });
-const ride: Shot = (p) => {
-  const m = markerPose(Math.min(p, T.crash - 0.0001)).pos;
-  const u = THREE.MathUtils.lerp(0.02, CRASH_U, lin(T.rideStart, T.crash, p));
+const ride: Shot = (p, aspect) => {
+  const u = rideU(Math.min(p, T.crash));
+  const b = ROAD.getPointAt(u).setY(0);
   const t = ROAD.getTangentAt(u);
-  const side = new THREE.Vector3(t.z, 0, -t.x);
+  const side = new THREE.Vector3(t.z, 0, -t.x); // points to the left of the screen in this shot
+  // Wide screens: aim left of the bike so it sits right of centre, clear of the copy. Portrait: re-centre it.
+  const aim = aspect >= 0.9 ? 1.7 : 0.75;
   return {
-    pos: m.clone().addScaledVector(t, -5.5).addScaledVector(side, -3.2).add(new THREE.Vector3(0, 3.2, 0)),
-    look: m.clone().addScaledVector(t, 2.5),
+    pos: b.clone().addScaledVector(t, -4.6).addScaledVector(side, -2.6).add(new THREE.Vector3(0, 2.3, 0)),
+    look: b.clone().addScaledVector(t, 2.2).addScaledVector(side, aim).add(new THREE.Vector3(0, 0.8, 0)),
   };
 };
 const impact: Shot = (p) => {

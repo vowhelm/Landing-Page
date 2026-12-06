@@ -13,13 +13,23 @@ export const ROAD = new THREE.CatmullRomCurve3(
   "centripetal",
 );
 export const CRASH_U = 0.47;
+/** Where a car stopped across the lane stands; the bike hits its side here. */
 export const CRASH = ROAD.getPointAt(CRASH_U);
+const CRASH_T = ROAD.getTangentAt(CRASH_U);
+/** Sideways unit vector at the crash (pointing to the roadside the rider is thrown to). */
+export const SIDE = new THREE.Vector3(CRASH_T.z, 0, -CRASH_T.x).normalize();
+/** Where the rider comes to rest, thrown over the car and off to the side. */
+export const REST = CRASH.clone().addScaledVector(SIDE, 1.6).addScaledVector(CRASH_T, 1.25);
+/** Where the bike ends up, on its side just short of the car. */
+export const BIKE_REST = CRASH.clone().addScaledVector(SIDE, -0.4).addScaledVector(CRASH_T, -1.45);
+/** Half the car's depth along the road (it stands across the lane). */
+export const CAR_HALF = 0.52;
 
 export type NodeKind = "hospital" | "ops" | "control" | "police" | "insurer";
 export const NODES: { id: NodeKind; title: string; sub: string; pos: THREE.Vector3; h: number }[] = [
   { id: "ops", title: "VoWHELM ops desk", sub: "Watching live", pos: v3(-6, 0, -8), h: 3.4 },
   { id: "control", title: "112 / 108", sub: "Emergency lines alerted", pos: v3(-17, 0, -15), h: 4.6 },
-  { id: "police", title: "Traffic police", sub: "Route cleared", pos: v3(5, 0, -19), h: 2.2 },
+  { id: "police", title: "Police", sub: "Informed of the crash", pos: v3(5, 0, -19), h: 2.2 },
   { id: "hospital", title: "Hospital", sub: "ER bed free", pos: v3(18, 0, -1), h: 2.8 },
   { id: "insurer", title: "Insurer", sub: "Cashless treatment", pos: v3(25, 0, 11), h: 4.8 },
 ];
@@ -30,12 +40,12 @@ export const AMBULANCES = [v3(13, 0, 11), v3(-15, 0, -3), v3(-21, 0, 17)];
 
 const lift = (v: THREE.Vector3, y = 0.06) => v.clone().setY(y);
 export const DISPATCH_ROUTE = new THREE.CatmullRomCurve3(
-  [lift(AMBULANCES[0]), v3(11, 0.06, 7.5), v3(8, 0.06, 5.5), v3(5, 0.06, 4.2), lift(CRASH)],
+  [lift(AMBULANCES[0]), v3(11, 0.06, 7.5), v3(8, 0.06, 5.5), v3(6, 0.06, 4.6), lift(REST.clone().addScaledVector(SIDE, 0.9))],
   false,
   "centripetal",
 );
 export const HANDOVER_ROUTE = new THREE.CatmullRomCurve3(
-  [lift(CRASH), lift(ROAD.getPointAt(0.53)), lift(ROAD.getPointAt(0.58)), v3(13.5, 0.06, -4), v3(16.2, 0.06, -1.6)],
+  [lift(REST.clone().addScaledVector(SIDE, 0.9)), lift(ROAD.getPointAt(0.53)), lift(ROAD.getPointAt(0.58)), v3(13.5, 0.06, -4), v3(16.2, 0.06, -1.6)],
   false,
   "centripetal",
 );
@@ -57,7 +67,7 @@ export const STREETS_Z = [-27, -13, 0, 14, 28];
 export function buildings() {
   const rand = rng(7);
   const roadPts = ROAD.getSpacedPoints(500);
-  const keepOut = [...NODES.map((n) => n.pos), ...AMBULANCES, CRASH];
+  const keepOut = [...NODES.map((n) => n.pos), ...AMBULANCES, CRASH, REST];
   const routes = [...DISPATCH_ROUTE.getSpacedPoints(60), ...HANDOVER_ROUTE.getSpacedPoints(60)];
   const out: { x: number; z: number; w: number; d: number; h: number }[] = [];
   for (let x = -42; x <= 42; x += 2.7) {
