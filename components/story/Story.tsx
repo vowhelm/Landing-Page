@@ -151,7 +151,7 @@ export function Story() {
           <h2 className="final-title">One helmet. <em>A whole network</em> behind it.</h2>
           <div className="hero-ctas final-ctas">
             <a className="pill pill-cyan" href="#join">Join the rider waitlist</a>
-            <a className="pill pill-ghost" href="#hospitals">Register your hospital</a>
+            <a className="pill pill-ghost" href="#join">Register your hospital</a>
             <a className="pill pill-ghost" href="#join">Partner with us</a>
           </div>
         </Chapter>

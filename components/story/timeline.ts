@@ -25,6 +25,7 @@ export const T = {
   accept: 0.585,
   driveA: [0.6, 0.7] as const,
   driveB: [0.72, 0.82] as const,
+  pickup: 0.705, // patient into the ambulance
   bedHeld: 0.8,
   freeze: 0.82,
   rise: [0.86, 0.94] as const,
@@ -105,9 +106,14 @@ export function markerPose(p: number) {
   const pos = HEAD_LOCAL.clone().applyQuaternion(r.quat).add(r.pos);
   const quat = r.quat.clone().multiply(HEAD_TILT);
   let scale = HEAD_SCALE;
+  // Pickup: the patient (and the helmet with them) goes into the ambulance, so from here the
+  // helmet — and every signal line it sends — travels with the ambulance to the hospital.
+  const pick = sm(T.pickup, T.pickup + 0.012, p);
+  if (pick > 0) pos.lerp(ambulancePose(p).pos.setY(0.55), pick);
   const rise = sm(T.rise[0], T.rise[1], p);
   if (rise > 0) {
-    pos.lerp(REST.clone().setY(4.2), rise);
+    // finale: rises straight up from wherever the patient is now, as the pillar of the network
+    pos.lerp(pos.clone().setY(4.2), rise);
     quat.slerp(qFrom(HIT.heading + (p - T.rise[0]) * 12), rise);
     scale = THREE.MathUtils.lerp(HEAD_SCALE, 2.4, rise);
   }
@@ -197,7 +203,9 @@ const network: Shot = (p, aspect) => {
   const far = aspect < 0.9 ? 1.5 : 1;
   const off = new THREE.Vector3(8, 44, 40).multiplyScalar(far).applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
   // look beyond the helmet so the network sits in the lower half, under the title
-  return { pos: REST.clone().add(off), look: REST.clone().add(new THREE.Vector3(0, 0, -11).applyAxisAngle(new THREE.Vector3(0, 1, 0), a)) };
+  // centred on where the helmet ends up (with the patient, at the hospital)
+  const c = ambulancePose(1).pos;
+  return { pos: c.clone().add(off), look: c.clone().add(new THREE.Vector3(0, 0, -11).applyAxisAngle(new THREE.Vector3(0, 1, 0), a)) };
 };
 
 const KEYS: [number, Shot][] = [

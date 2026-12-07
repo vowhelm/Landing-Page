@@ -189,6 +189,8 @@ export function RiderBike({ story }: { story: StoryState }) {
     bike.current?.position.copy(b.pos);
     bike.current?.quaternion.copy(b.quat);
     rider.current?.position.copy(r.pos);
+    // after pickup the rider is in the ambulance
+    if (rider.current) rider.current.visible = p < T.pickup;
     rider.current?.quaternion.copy(r.quat);
     if (lamp.current) {
       lamp.current.target = lampTarget;

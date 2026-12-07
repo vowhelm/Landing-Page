@@ -6,7 +6,15 @@ import { useFrame } from "@react-three/fiber";
 import { Grid, Html } from "@react-three/drei";
 import type { StoryState } from "./Scene";
 import { AMBULANCES, CRASH, DISPATCH_ROUTE, HANDOVER_ROUTE, NODES, ROAD, STREETS_X, STREETS_Z, buildings } from "./world";
-import { REST, T, ambulancePose, lin, rideU, sm } from "./timeline";
+import { REST, T, ambulancePose, lin, markerPose, rideU, sm } from "./timeline";
+
+/** The alarm always goes out from the helmet: on the fallen rider, then inside the ambulance. */
+const HELMET_DOWN = markerPose(T.tumbleEnd + 0.01).pos;
+function setArcStart(c: THREE.QuadraticBezierCurve3, from: THREE.Vector3) {
+  c.v0.copy(from);
+  c.v1.copy(from).lerp(c.v2, 0.5);
+  c.v1.y = from.distanceTo(c.v2) * 0.42 + 2;
+}
 
 const CYAN = new THREE.Color("#5FD0E8");
 const GLOW = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k); // >1 so bloom picks it up
@@ -40,7 +48,7 @@ const straight = (a: THREE.Vector3, b: THREE.Vector3) => new THREE.LineCurve3(a,
 function arcCurve(from: THREE.Vector3, to: THREE.Vector3) {
   const mid = from.clone().lerp(to, 0.5);
   mid.y = from.distanceTo(to) * 0.42 + 2;
-  return new THREE.QuadraticBezierCurve3(from.clone().setY(0.6), mid, to.clone().setY(1));
+  return new THREE.QuadraticBezierCurve3(from.clone(), mid, to.clone().setY(1));
 }
 
 function windowsTexture() {
@@ -251,8 +259,9 @@ export function City({ story }: { story: StoryState }) {
   const routeA = useMemo(() => new THREE.TubeGeometry(DISPATCH_ROUTE, 160, 0.09, 6, false), []);
   const routeB = useMemo(() => new THREE.TubeGeometry(HANDOVER_ROUTE, 160, 0.09, 6, false), []);
   const targets = useMemo(() => [...NODES.map((n) => n.pos.clone().setY(n.h)), ...AMBULANCES.map((a) => a.clone().setY(1))], []);
-  const arcs = useMemo(() => targets.map((t) => arcCurve(CRASH, t)), [targets]);
+  const arcs = useMemo(() => targets.map((t) => arcCurve(HELMET_DOWN, t)), [targets]);
   const arcGeos = useMemo(() => arcs.map((c) => new THREE.TubeGeometry(c, 96, 0.06, 6, false)), [arcs]);
+  const arcFrom = useRef(HELMET_DOWN.clone());
   // order the alarm goes out: ops, 112/108, police, hospital, insurer, then the three ambulances
   const arcStart = (i: number) => T.signal[0] + i * 0.012;
 
@@ -301,13 +310,27 @@ export function City({ story }: { story: StoryState }) {
       (refs.crashRing.current.material as THREE.MeshBasicMaterial).opacity = live ? (1 - ph) * 0.8 : 0;
     }
 
-    // signal arcs + travelling pulses
+    // signal arcs follow the helmet; rebuild them only when it has actually moved
+    const helmet = markerPose(p).pos;
+    const from = p < T.tumbleEnd ? HELMET_DOWN : helmet;
+    if (from.distanceToSquared(arcFrom.current) > 0.0009) {
+      arcFrom.current.copy(from);
+      arcs.forEach((c, i) => {
+        setArcStart(c, from);
+        const old = arcGeos[i];
+        arcGeos[i] = new THREE.TubeGeometry(c, 96, 0.06, 6, false);
+        old.dispose();
+        const m = refs.arcs.current[i];
+        if (m) m.geometry = arcGeos[i];
+      });
+    }
     arcGeos.forEach((g, i) => {
       const a = arcStart(i);
       const d = sm(a, a + 0.03, p);
       g.setDrawRange(0, Math.floor(96 * d) * 6 * 6);
       const isAmb = i >= NODES.length;
-      const dim = isAmb && i !== NODES.length && p > T.accept ? 0.25 : 1;
+      // ambulance lines: the others dim once one accepts; all fade once it is on its way
+      const dim = isAmb ? (p > T.driveA[0] ? 0 : i !== NODES.length && p > T.accept ? 0.25 : 1) : 1;
       const mesh = refs.arcs.current[i];
       if (mesh) (mesh.material as THREE.MeshBasicMaterial).opacity = (d > 0 ? 0.85 : 0) * dim;
       const pulse = refs.pulses.current[i];
@@ -352,6 +375,7 @@ export function City({ story }: { story: StoryState }) {
 
     // the network pillar rising from the helmet in the finale
     if (refs.pillar.current) {
+      refs.pillar.current.position.set(helmet.x, 0, helmet.z);
       const r = sm(T.rise[0], T.rise[1], p);
       refs.pillar.current.scale.set(1, Math.max(0.001, r), 1);
       (refs.pillar.current.material as THREE.MeshBasicMaterial).opacity = r * 0.55;

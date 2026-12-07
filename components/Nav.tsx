@@ -8,8 +8,8 @@ export function Nav({ current }: { current?: "about" }) {
       <nav className="nav-links" aria-label="Main">
         <a href="/#story">The story</a>
         <a href="/#network">The network</a>
-        <a href="/#hospitals">Hospitals</a>
-        <a href="/#drivers">Ambulances</a>
+        <a href="/#why">Why VoWHELM</a>
+        <a href="/#faq">FAQ</a>
         <a href="/about" aria-current={current === "about" ? "page" : undefined} className={current === "about" ? "on" : undefined}>About</a>
       </nav>
       <a className="pill pill-cyan" href="/#join">Partner with us</a>

@@ -1,5 +1,6 @@
 import { Mark, Wordmark } from "../ui/Logo";
-import { BedCounter } from "./BedCounter";
+import { WhyGlobe } from "./WhyGlobe";
+import { GoldenRace } from "./GoldenRace";
 
 const partners = [
   { k: "01", t: "The helmet", d: "Detects a crash on its own and raises the alarm, even when the rider's phone is dead or left at home." },
@@ -33,97 +34,12 @@ export function NetworkSection() {
   );
 }
 
-export function HospitalsSection() {
-  return (
-    <section className="sec" id="hospitals">
-      <div className="wrap split">
-        <div className="reveal">
-          <p className="eyebrow">For hospitals</p>
-          <h2 className="sec-title">Know who is coming <em>before the ambulance arrives.</em></h2>
-          <ul className="ticks">
-            <li>A live request for each incoming patient, answered with one tap</li>
-            <li>Bed and doctor availability you update in seconds</li>
-            <li>Patients arrive with location, ETA and basics already shared</li>
-          </ul>
-          <div className="row-ctas">
-            <a className="pill pill-cyan" href="#join">Register your hospital</a>
-            <a className="pill pill-ghost" href="#join">Hospital login</a>
-          </div>
-        </div>
-        <div className="mock reveal" aria-label="Example of the hospital app">
-          <div className="mock-card">
-            <div className="mock-top"><span className="badge-red"><i />Incoming · severe</span><span className="mono faint">ETA 9 min</span></div>
-            <h3>Can you take this patient?</h3>
-            <p className="muted">Two-wheeler crash · rider, blood group on file · ambulance BLS</p>
-            <div className="mock-actions"><button className="pill pill-cyan" type="button">Yes, bed free</button><button className="pill pill-ghost" type="button">Not now</button></div>
-          </div>
-          <BedCounter />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function DriversSection() {
-  return (
-    <section className="sec" id="drivers">
-      <div className="wrap split split-rev">
-        <div className="mock reveal" aria-label="Example of the driver app">
-          <div className="mock-card offer">
-            <div className="offer-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" /><circle className="arc" cx="22" cy="22" r="19" /></svg><b className="mono">0:24</b></div>
-            <div>
-              <p className="mono faint" style={{ fontSize: 12, letterSpacing: ".14em" }}>NEW CASE</p>
-              <h3>Two-wheeler crash · 1.8 km</h3>
-              <p className="muted">[landmark] · 4 min to the rider</p>
-            </div>
-            <button className="pill pill-cyan offer-btn" type="button">Accept and navigate</button>
-          </div>
-        </div>
-        <div className="reveal">
-          <p className="eyebrow">For ambulance partners</p>
-          <h2 className="sec-title">Emergency cases near you, <em>one tap to accept.</em></h2>
-          <p className="sec-text">Receive nearby cases on your phone, accept in one tap and follow the fastest route to the rider, then to a hospital that has already said yes.</p>
-          <div className="row-ctas"><a className="pill pill-cyan" href="#join">Become a partner driver</a></div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const stops = ["Crash detected", "Family texted", "Ambulance sent", "ER bed found", "Live tracking to handover"];
-const stats = [
-  { n: "1,53,972", t: "road deaths in India in 2021, about 18 every hour" },
-  { n: "3 hours", t: "average time for accident victims to reach a health facility" },
-  { n: "55%", t: "of victims reach care within the golden hour" },
-  { n: "48.6%", t: "of delays come from no vehicle to transport and slow communication" },
-];
-
 export function WhySection() {
   return (
-    <section className="sec" id="why">
+    <section className="sec sec-why" id="why">
+      <WhyGlobe />
       <div className="wrap">
-        <div className="sec-head reveal">
-          <p className="eyebrow">Why VoWHELM</p>
-          <h2 className="sec-title">Other helmets send a text. <em>VoWHELM sends an ambulance.</em></h2>
-        </div>
-        <div className="stats">
-          {stats.map((s, i) => (
-            <div key={s.n} className="stat reveal" style={{ transitionDelay: `${i * 80}ms` }}><b>{s.n}</b><p>{s.t}</p></div>
-          ))}
-        </div>
-        <p className="sec-foot reveal">Sources: MoRTH, Road Accidents in India 2021; study on time to care published by the US National Library of Medicine.</p>
-        <div className="compare reveal">
-          <div className="lane">
-            <h3>Typical smart helmet</h3>
-            <ol>{stops.map((s, i) => <li key={s} className={i < 2 ? "ok" : "no"}><span aria-hidden="true">{i < 2 ? "✓" : "✕"}</span>{s}<span className="sr-only">{i < 2 ? " (yes)" : " (no)"}</span></li>)}</ol>
-            <p className="lane-end">Stops at a text message</p>
-          </div>
-          <div className="lane lane-vw">
-            <h3>VoWHELM</h3>
-            <ol>{stops.map((s) => <li key={s} className="ok"><span aria-hidden="true">✓</span>{s}<span className="sr-only"> (yes)</span></li>)}</ol>
-            <p className="lane-end">Patient handed to the ER</p>
-          </div>
-        </div>
+        <GoldenRace />
       </div>
     </section>
   );
@@ -218,7 +134,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer" className="foot-links">
           <div><h4>Story</h4><a href="/#story">The golden hour</a><a href="/#network">The network</a><a href="/#why">Why VoWHELM</a><a href="/#faq">FAQ</a></div>
-          <div><h4>Partners</h4><a href="/#hospitals">Hospitals</a><a href="/#drivers">Ambulance drivers</a><a href="/#join">Insurers</a><a href="/#join">Riders</a></div>
+          <div><h4>Partners</h4><a href="/#network">Hospitals</a><a href="/#network">Ambulance drivers</a><a href="/#join">Insurers</a><a href="/#join">Riders</a></div>
           <div><h4>Company</h4><a href="/about">About</a><a href="/#join">Contact</a></div>
         </nav>
       </div>
