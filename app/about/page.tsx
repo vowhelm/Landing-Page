@@ -88,7 +88,7 @@ export default function AboutPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer cta={false} />
     </>
   );
 }

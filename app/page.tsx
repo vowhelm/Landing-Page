@@ -3,7 +3,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Reveal } from "@/components/Reveal";
 import { Story } from "@/components/story/Story";
 import {
-  AboutSection, FaqSection, Footer, JoinSection, NetworkSection, WhySection,
+  AboutSection, FaqSection, Footer, NetworkSection, WhySection,
 } from "@/components/sections/Sections";
 
 /* Without JavaScript the story is shown as a calm stacked read (same rules as reduced motion). */
@@ -27,7 +27,6 @@ export default function Home() {
         <WhySection />
         <AboutSection />
         <FaqSection />
-        <JoinSection />
       </main>
       <Footer />
     </>

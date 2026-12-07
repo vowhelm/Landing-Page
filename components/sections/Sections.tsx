@@ -1,4 +1,3 @@
-import { Mark, Wordmark } from "../ui/Logo";
 import { WhyGlobe } from "./WhyGlobe";
 import { GoldenRace } from "./GoldenRace";
 
@@ -103,42 +102,5 @@ export function FaqSection() {
   );
 }
 
-export function JoinSection() {
-  return (
-    <section className="sec" id="join">
-      <div className="wrap">
-        <div className="join reveal">
-          <div className="join-mark"><span className="join-ping" aria-hidden="true" /><Mark height={56} /></div>
-          <h2 className="sec-title">Help us build India&apos;s <em>fastest road to the emergency ward.</em></h2>
-          <p className="sec-text">Riders, hospitals, ambulance operators and insurers: there is a place for you in the network.</p>
-          <div className="row-ctas center">
-            <a className="pill pill-cyan" href="mailto:contact@vowhelm.com?subject=Rider%20waitlist">Join the rider waitlist</a>
-            <a className="pill pill-ghost" href="mailto:contact@vowhelm.com?subject=Hospital%20registration">Register your hospital</a>
-            <a className="pill pill-ghost" href="mailto:contact@vowhelm.com?subject=Partnership">Partner with us</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="foot">
-      <div className="wrap foot-grid">
-        <div>
-          <Wordmark height={20} />
-          <p className="muted" style={{ marginTop: 16, maxWidth: 320 }}>Ensure your survival in case of accident.</p>
-          <p className="faint" style={{ marginTop: 14, fontSize: 14 }}>IC-26, BIT Sindri Innovation &amp; Incubation Centre, Dhanbad, Jharkhand 828123</p>
-          <p style={{ marginTop: 10, fontSize: 14 }}><a className="link" href="mailto:contact@vowhelm.com">contact@vowhelm.com</a> · <a className="link" href="tel:+918102234312">+91 81022 34312</a></p>
-        </div>
-        <nav aria-label="Footer" className="foot-links">
-          <div><h4>Story</h4><a href="/#story">The golden hour</a><a href="/#network">The network</a><a href="/#why">Why VoWHELM</a><a href="/#faq">FAQ</a></div>
-          <div><h4>Partners</h4><a href="/#network">Hospitals</a><a href="/#network">Ambulance drivers</a><a href="/#join">Insurers</a><a href="/#join">Riders</a></div>
-          <div><h4>Company</h4><a href="/about">About</a><a href="/#join">Contact</a></div>
-        </nav>
-      </div>
-      <div className="wrap legal"><span>© 2026 VoWHELM Pvt. Ltd. · DPIIT recognition DIPP213151</span><span>Made in India</span></div>
-    </footer>
-  );
-}
+/** The footer (with the join call to action) lives in components/SiteFooter.tsx. */
+export { SiteFooter as Footer } from "../SiteFooter";
