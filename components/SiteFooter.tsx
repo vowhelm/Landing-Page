@@ -14,7 +14,7 @@ const LINKS: [string, string][] = [
   ["The story", "/#story"],
   ["The network", "/#network"],
   ["Why VoWHELM", "/#why"],
-  ["About", "/about"],
+  ["About", "/#about"],
   ["FAQ", "/#faq"],
 ];
 

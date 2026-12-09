@@ -44,36 +44,7 @@ export function WhySection() {
   );
 }
 
-const journey = [
-  { l: "Where it started", h: "A student project", b: [["BIT Sindri", "Where the first prototype was built"], ["BITS-IIC", "Incubated startup"]] },
-  { l: "Who backs us", h: "Grants and programmes", b: [["DST VISION grant", "via UTSAV Foundation"], ["JUT Ranchi grant", "Jharkhand University of Technology"], ["PedalStart", "Top 20% startup"]] },
-  { l: "Where we are today", h: "A recognised startup", b: [["DPIIT recognised", "DIPP213151"], ["AIC IIT Delhi", "Bharat Safety Program"]] },
-];
-
-export function AboutSection() {
-  return (
-    <section className="sec" id="about">
-      <div className="wrap">
-        <p className="eyebrow reveal">About us</p>
-        <p className="manifesto reveal">
-          No one should die for lack of timely help. VoWHELM started as a student project at BIT Sindri. Today it is a
-          DPIIT-recognised startup in the Bharat Safety Program at AIC IIT Delhi, building <em>India&apos;s fastest road to the emergency ward.</em>
-        </p>
-        <div className="journey">
-          {journey.map((j, i) => (
-            <div key={j.l} className={`jstep reveal${i === 2 ? " now" : ""}`} style={{ transitionDelay: `${i * 120}ms` }}>
-              <p className="eyebrow">{j.l}</p>
-              <h3>{j.h}</h3>
-              <ul>{j.b.map(([t, s]) => <li key={t}><b>{t}</b><span>{s}</span></li>)}</ul>
-            </div>
-          ))}
-        </div>
-        <p className="made reveal">Made in India, for every road in India.</p>
-        <p className="reveal" style={{ marginTop: 28 }}><a className="pill pill-ghost" href="/about">Read our story <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
-  );
-}
+export { AboutSection } from "./About";
 
 const faqs = [
   ["Is VoWHELM a helmet or an add-on?", "It is a complete helmet. Crash detection, the network link and location are built in, so there is nothing to fit or pair before a ride."],
