@@ -18,7 +18,7 @@ const PHI0 = Math.PI - ((lon * Math.PI) / 180 - Math.PI / 2);
 const THETA = 0.32;
 
 const STATS = [
-  { to: 153972, dec: 0, suf: "", shown: "1,53,972", label: "Road deaths in India in 2021" },
+  { to: 175142, dec: 0, suf: "", shown: "1,75,142", label: "Road deaths in India in 2024" },
   { to: 3, dec: 0, suf: " hours", shown: "3 hours", label: "Average time for crash victims to reach a health facility" },
   { to: 55, dec: 0, suf: "%", shown: "55%", label: "Of victims reach care within the golden hour" },
   { to: 48.6, dec: 1, suf: "%", shown: "48.6%", label: "Of delays come from no vehicle and slow communication" },
@@ -134,7 +134,7 @@ export function WhyGlobe() {
             </div>
           ))}
         </dl>
-        <p className="sec-foot reveal">Sources: MoRTH, Road Accidents in India 2021; study on time to care published by the US National Library of Medicine.</p>
+        <p className="sec-foot reveal">Sources: NCRB, Accidental Deaths &amp; Suicides in India 2024; study on time to care published by the US National Library of Medicine.</p>
       </div>
     </div>
   );

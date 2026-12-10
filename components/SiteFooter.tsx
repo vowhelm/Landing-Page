@@ -11,10 +11,10 @@ import { Mark } from "./ui/Logo";
 
 const LETTERS = ["V", "o", "W", "H", "E", "L", "M"];
 const LINKS: [string, string][] = [
-  ["The story", "/#story"],
-  ["The network", "/#network"],
-  ["Why VoWHELM", "/#why"],
   ["About", "/#about"],
+  ["Story", "/#story"],
+  ["Network", "/#network"],
+  ["Why VoWHELM", "/#why"],
   ["FAQ", "/#faq"],
 ];
 
@@ -22,7 +22,11 @@ function Word({ lit = false }: { lit?: boolean }) {
   return (
     <div className={`sf-word${lit ? " sf-lit" : ""}`}>
       {LETTERS.map((l, i) => (
-        <span key={i} className={i >= 3 ? "helm" : undefined} style={{ ["--i" as string]: i }}>
+        <span
+          key={i}
+          className={i >= 3 ? "helm" : undefined}
+          style={{ ["--i" as string]: i }}
+        >
           {l}
         </span>
       ))}
@@ -36,7 +40,10 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
   useEffect(() => {
     const el = giant.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (el.classList.add("in"), io.disconnect()), { threshold: 0.05 });
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && (el.classList.add("in"), io.disconnect()),
+      { threshold: 0.05 },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -54,7 +61,10 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
   };
 
   return (
-    <footer className={`sf${cta ? "" : " sf-plain"}`} id={cta ? "join" : undefined}>
+    <footer
+      className={`sf${cta ? "" : " sf-plain"}`}
+      id={cta ? "join" : undefined}
+    >
       <div className="sf-glow" aria-hidden="true" />
       {cta && (
         <div className="wrap sf-cta reveal">
@@ -66,18 +76,29 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           </div>
           <p className="eyebrow">Join the network</p>
           <h2>
-            Help us build India&apos;s fastest road to the <em>emergency ward.</em>
+            Help us build India&apos;s fastest road to the{" "}
+            <em>emergency ward.</em>
           </h2>
-          <p className="sf-sub">Riders, hospitals, ambulance operators and insurers: there is a place for you in the network.</p>
+          <p className="sf-sub">
+            Riders, hospitals, ambulance operators and insurers: there is a
+            place for you in the network.
+          </p>
           <div className="row-ctas center">
-            <a className="pill pill-cyan" href="mailto:contact@vowhelm.com?subject=Join%20the%20VoWHELM%20community">Join our community</a>
+            <a
+              className="pill pill-cyan"
+              href="mailto:contact@vowhelm.com?subject=Join%20the%20VoWHELM%20community"
+            >
+              Join our community
+            </a>
           </div>
         </div>
       )}
 
       <nav className="wrap sf-links" aria-label="Footer">
         {LINKS.map(([t, h]) => (
-          <a key={t} href={h}>{t}</a>
+          <a key={t} href={h}>
+            {t}
+          </a>
         ))}
         <a href="mailto:contact@vowhelm.com">contact@vowhelm.com</a>
         <a href="tel:+918102234312">+91 81022 34312</a>
@@ -85,17 +106,27 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
 
       <div className="sf-bottom">
         <div className="wrap sf-bottom-in">
-          <span>IC-26, BIT Sindri Innovation &amp; Incubation Centre, Dhanbad, Jharkhand 828123</span>
-          <span>© 2026 VoWHELM Pvt. Ltd. · DPIIT recognition DIPP213151 · Made in India</span>
-          <a href="#top" className="sf-top">Back to top <span aria-hidden="true">↑</span></a>
+          <span>
+            CW-464, 3rd Floor, IIT Delhi Technopark (I-TEC) Plot No. 4B, RGEC, P
+            O Rai, Sonipat, Haryana - 131029
+          </span>
+          <span>© 2026 VoWHELM Pvt. Ltd. · Made in India</span>
+          <a href="#top" className="sf-top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </div>
-      <div className="sf-giant" ref={giant} onMouseMove={move} onMouseLeave={leave} aria-hidden="true">
+      <div
+        className="sf-giant"
+        ref={giant}
+        onMouseMove={move}
+        onMouseLeave={leave}
+        aria-hidden="true"
+      >
         <Word />
         <Word lit />
       </div>
       <p className="sr-only">VoWHELM</p>
-
     </footer>
   );
 }

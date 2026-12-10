@@ -14,7 +14,6 @@ const ROWS: { label: string; typical: boolean }[] = [
   { label: "Sends the nearest ambulance", typical: false },
   { label: "Finds a hospital with a free ER bed", typical: false },
   { label: "Hands you over to the ER team", typical: false },
-  { label: "Works when your phone is dead", typical: false },
 ];
 
 function Yes({ lit = false }: { lit?: boolean }) {

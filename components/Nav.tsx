@@ -5,10 +5,10 @@ import { motion } from "motion/react";
 import { Wordmark } from "./ui/Logo";
 
 const LINKS: [string, string][] = [
-  ["The story", "/#story"],
-  ["The network", "/#network"],
-  ["Why VoWHELM", "/#why"],
   ["About", "/#about"],
+  ["Story", "/#story"],
+  ["Network", "/#network"],
+  ["Why VoWHELM", "/#why"],
   ["FAQ", "/#faq"],
 ];
 
@@ -36,7 +36,8 @@ export function Nav() {
   const close = () => setOpen(false);
   useEffect(() => {
     const update = () => {
-      if (ref.current) ref.current.dataset.scrolled = window.scrollY > 40 ? "1" : "0";
+      if (ref.current)
+        ref.current.dataset.scrolled = window.scrollY > 40 ? "1" : "0";
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -44,21 +45,39 @@ export function Nav() {
   }, []);
   return (
     <header className="nav fade" ref={ref} data-scrolled="0">
-      <a className="nav-logo" href="/" aria-label="VoWHELM home"><Wordmark height={19} /></a>
-      <nav className="nav-links" aria-label="Main" onMouseLeave={() => setHover(null)}>
+      <a className="nav-logo" href="/" aria-label="VoWHELM home">
+        <Wordmark height={19} />
+      </a>
+      <nav
+        className="nav-links"
+        aria-label="Main"
+        onMouseLeave={() => setHover(null)}
+      >
         {LINKS.map(([label, href], i) => (
-          <a key={href} href={href} onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}>
+          <a
+            key={href}
+            href={href}
+            onMouseEnter={() => setHover(i)}
+            onFocus={() => setHover(i)}
+            onBlur={() => setHover(null)}
+          >
             {hover === i && (
-              <motion.span className="nav-hl" layoutId="nav-hl" transition={{ type: "spring", stiffness: 420, damping: 36 }} />
+              <motion.span
+                className="nav-hl"
+                layoutId="nav-hl"
+                transition={{ type: "spring", stiffness: 420, damping: 36 }}
+              />
             )}
             <span className="nav-t">{label}</span>
           </a>
         ))}
       </nav>
       <a className="nav-cta" href="/#join">
-        <span className="nav-cta-t">Partner with us</span>
+        <span className="nav-cta-t">Join our community</span>
         <span className="nav-cta-i" aria-hidden="true">
-          <svg viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg>
+          <svg viewBox="0 0 16 16">
+            <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+          </svg>
         </span>
       </a>
 
@@ -71,9 +90,17 @@ export function Nav() {
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((o) => !o)}
       >
-        <span className="nb-lines" aria-hidden="true"><i /><i /></span>
+        <span className="nb-lines" aria-hidden="true">
+          <i />
+          <i />
+        </span>
       </button>
-      <div id="nav-menu" className="nav-menu" data-open={open ? "1" : "0"} inert={!open}>
+      <div
+        id="nav-menu"
+        className="nav-menu"
+        data-open={open ? "1" : "0"}
+        inert={!open}
+      >
         <div className="nm-bg" aria-hidden="true" />
         <nav aria-label="Menu">
           <ol className="nm-list">
@@ -82,15 +109,21 @@ export function Nav() {
                 <a href={href} onClick={close}>
                   <span className="nm-n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="nm-t">{label}</span>
-                  <svg className="nm-a" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" /></svg>
+                  <svg className="nm-a" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" />
+                  </svg>
                 </a>
               </li>
             ))}
           </ol>
         </nav>
         <div className="nm-foot">
-          <a className="pill pill-cyan" href="/#join" onClick={close}>Partner with us</a>
-          <p className="nm-tag">Ensure your survival <em>in case of accident</em></p>
+          <a className="pill pill-cyan" href="/#join" onClick={close}>
+            Join our community
+          </a>
+          <p className="nm-tag">
+            Ensure your survival <em>in case of accident</em>
+          </p>
         </div>
       </div>
     </header>

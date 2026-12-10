@@ -27,9 +27,9 @@ export const CAR_HALF = 0.52;
 
 export type NodeKind = "hospital" | "ops" | "control" | "police" | "insurer";
 export const NODES: { id: NodeKind; title: string; sub: string; pos: THREE.Vector3; h: number }[] = [
-  { id: "ops", title: "VoWHELM ops desk", sub: "Watching live", pos: v3(-6, 0, -8), h: 3.4 },
+  { id: "ops", title: "VoWHELM command centre", sub: "Watching live", pos: v3(-6, 0, -8), h: 3.4 },
   { id: "control", title: "112 / 108", sub: "Emergency lines alerted", pos: v3(-17, 0, -15), h: 4.6 },
-  { id: "police", title: "Police", sub: "Informed of the crash", pos: v3(5, 0, -19), h: 2.2 },
+  { id: "police", title: "Police administration", sub: "Informed of the crash", pos: v3(5, 0, -19), h: 2.2 },
   { id: "hospital", title: "Hospital", sub: "ER bed free", pos: v3(18, 0, -1), h: 2.8 },
   { id: "insurer", title: "Insurer", sub: "Cashless treatment", pos: v3(25, 0, 11), h: 4.8 },
 ];
