@@ -61,7 +61,7 @@ function rng(seed: number) {
   };
 }
 
-export const STREETS_X = [-27, -14, 0, 14, 28];
+export const STREETS_X = [-55, -41, -27, -14, 0, 14, 28, 42, 56];
 export const STREETS_Z = [-27, -13, 0, 14, 28];
 
 export function buildings() {
@@ -70,7 +70,8 @@ export function buildings() {
   const keepOut = [...NODES.map((n) => n.pos), ...AMBULANCES, CRASH, REST];
   const routes = [...DISPATCH_ROUTE.getSpacedPoints(60), ...HANDOVER_ROUTE.getSpacedPoints(60)];
   const out: { x: number; z: number; w: number; d: number; h: number }[] = [];
-  for (let x = -42; x <= 42; x += 2.7) {
+  // wider than tall, so the closing overhead shot has buildings to the edges of wide screens
+  for (let x = -62; x <= 62; x += 2.7) {
     for (let z = -40; z <= 40; z += 2.7) {
       const px = x + (rand() - 0.5) * 0.8;
       const pz = z + (rand() - 0.5) * 0.8;

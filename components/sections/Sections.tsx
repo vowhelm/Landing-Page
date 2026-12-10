@@ -1,4 +1,5 @@
 import { WhyGlobe } from "./WhyGlobe";
+import { FaqItem } from "./FaqItem";
 import { GoldenRace } from "./GoldenRace";
 
 const partners = [
@@ -62,10 +63,7 @@ export function FaqSection() {
         <h2 className="sec-title reveal">What riders ask us most</h2>
         <div className="faq">
           {faqs.map(([q, a], i) => (
-            <details key={q} className="qa reveal" open={i === 0}>
-              <summary>{q}<span aria-hidden="true" /></summary>
-              <p>{a}</p>
-            </details>
+            <FaqItem key={q} q={q} a={a} defaultOpen={i === 0} />
           ))}
         </div>
       </div>

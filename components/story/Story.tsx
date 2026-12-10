@@ -61,7 +61,11 @@ export function Story() {
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   useMotionValueEvent(scrollYProgress, "change", (v) => (story.progress = v));
-  const giantOpacity = useTransform(scrollYProgress, [0, 0.06], [0.045, 0]);
+  // the hero frame and the giant word give way to the story as the helmet takes off
+  const frameOpacity = useTransform(scrollYProgress, [0, 0.05], [1, 0]);
+  const wordOpacity = useTransform(scrollYProgress, [0, 0.04], [1, 0]);
+  const wordY = useTransform(scrollYProgress, [0, 0.06], [0, -70]);
+  const storyFx = useTransform(scrollYProgress, [0.03, 0.08], [0, 1]);
 
   useEffect(() => {
     setLite(window.matchMedia("(max-width: 700px), (pointer: coarse)").matches);
@@ -69,36 +73,57 @@ export function Story() {
     // stop rendering the 3D scene once the story has scrolled out of view
     const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "100px 0px" });
     if (section.current) io.observe(section.current);
-    return () => io.disconnect();
+    // depth: the giant word drifts a little against the cursor
+    const stage = section.current?.querySelector<HTMLElement>(".stage");
+    const move = (e: PointerEvent) => {
+      if (!stage || window.scrollY > innerHeight) return;
+      stage.style.setProperty("--mx", ((e.clientX / innerWidth) * 2 - 1).toFixed(3));
+      stage.style.setProperty("--my", ((e.clientY / innerHeight) * 2 - 1).toFixed(3));
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("pointermove", move);
+    };
   }, []);
 
   return (
     <section ref={section} id="story" className="story" aria-label="The VoWHELM story: one crash, the golden hour">
       <div className="stage">
-        <div className="stage-glow" />
-        <motion.p className="giant" aria-hidden="true" style={{ opacity: giantOpacity }}>VoWHELM</motion.p>
+        <motion.div className="stage-glow" aria-hidden="true" style={{ opacity: storyFx }} />
+        <motion.div className="hero-bg" aria-hidden="true" style={{ opacity: frameOpacity }} />
+        <motion.div className="hero-word" aria-hidden="true" style={{ opacity: wordOpacity, y: wordY }}>
+          <div className="hero-word-in">
+            {["V", "o", "W", "H", "E", "L", "M"].map((l, i) => (
+              <span key={i} className={i >= 3 ? "helm" : undefined} style={{ ["--i" as string]: i }}>{l}</span>
+            ))}
+          </div>
+        </motion.div>
         <div className="canvas-wrap fade d1">{ready && <Scene story={story} lite={lite} active={onScreen} />}</div>
-        <div className="stage-shade" aria-hidden="true" />
+        <motion.div className="stage-shade" aria-hidden="true" style={{ opacity: storyFx }} />
         <div className="grain" aria-hidden="true" />
         <GoldenClock progress={scrollYProgress} />
 
         <Chapter progress={scrollYProgress} win={CHAPTERS.hero} className="ch-hero" label="Introduction">
-          <p className="eyebrow top-eyebrow fade d2">Golden-hour emergency response</p>
           <div className="hero-copy">
-            <h1 className="hero-h1 rise d2">
-              When a rider can&apos;t call for help, <em>the helmet does.</em>
+            <h1 className="hero-h1">
+              <span className="hl hl-1"><span>Ensure your survival</span></span>
+              <span className="hl hl-2"><span><em>in case of accident</em></span></span>
             </h1>
-            <div className="hero-side rise d3">
-              <p>
-                VoWHELM is a smart helmet at the heart of an emergency network. It detects a crash on its own and alerts the
-                nearest ambulance, a hospital with a free ER bed and the authorities, with no call needed.
-              </p>
-              <div className="hero-ctas">
-                <a className="pill pill-cyan" href="#join">Join the waitlist</a>
-                <a className="pill pill-ghost" href="#network">See the network</a>
-              </div>
-              <p className="cue"><i aria-hidden="true" />Scroll to follow one crash</p>
-            </div>
+            <button
+              type="button"
+              className="scroll-badge fade d4"
+              aria-label="Scroll to follow one crash"
+              onClick={() => window.scrollBy({ top: window.innerHeight * 1.2, behavior: "smooth" })}
+            >
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <path id="sb-ring" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0" />
+                </defs>
+                <text><textPath href="#sb-ring" textLength="280" lengthAdjust="spacing">Scroll to follow one crash ·</textPath></text>
+              </svg>
+              <span className="sb-core"><i /></span>
+            </button>
           </div>
         </Chapter>
 
@@ -150,9 +175,7 @@ export function Story() {
           <p className="ch-step">The VoWHELM network</p>
           <h2 className="final-title">One helmet. <em>A whole network</em> behind it.</h2>
           <div className="hero-ctas final-ctas">
-            <a className="pill pill-cyan" href="#join">Join the rider waitlist</a>
-            <a className="pill pill-ghost" href="#join">Register your hospital</a>
-            <a className="pill pill-ghost" href="#join">Partner with us</a>
+            <a className="pill pill-cyan" href="#join">Join our community</a>
           </div>
         </Chapter>
       </div>

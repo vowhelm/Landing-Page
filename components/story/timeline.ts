@@ -149,21 +149,36 @@ const HERO_DIST = 8;
 export const HERO_FOV = 30;
 export const CITY_FOV = 42;
 
-/** Where the big hero helmet sits, matching the studio framing (depends on screen shape). */
+/**
+ * Where the big hero helmet sits (depends on screen shape): centred and front-on, its crown overlapping the
+ * lower half of the giant VoWHELM word, its chin breaking out of the bottom of the hero frame.
+ */
+/**
+ * The hero camera looks a little down, so the city already lies in the lower half of the hero (faded in by the
+ * veil in Scene.tsx) and the story does not start as a separate part. The helmet's hero pose is rotated with it,
+ * so on screen it is unchanged.
+ */
+export const HERO_TILT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -THREE.MathUtils.degToRad(14));
+const HERO_EYE = HERO_ORIGIN.clone().add(new THREE.Vector3(0, 0.3, HERO_DIST));
+
 export function heroLayout(aspect: number) {
   const h = 2 * HERO_DIST * Math.tan(THREE.MathUtils.degToRad(HERO_FOV / 2));
   const w = h * aspect;
   const portrait = aspect < 0.9;
-  const scale = portrait ? Math.min(1.15, (w * 0.82) / 2.25) : Math.min(1.6, (h * 0.62) / 1.75, (w * 0.58) / 2.2);
-  const off = portrait ? new THREE.Vector3(-0.16 * scale, h * 0.5 - 0.75 - 0.9 * scale, 0) : new THREE.Vector3(w * 0.07, 0.12, 0);
-  return { pos: HERO_ORIGIN.clone().add(off), scale, portrait };
+  const scale = portrait ? Math.min(1.2, (w * 0.8) / 1.6) : Math.min(1.45, (h * 0.6) / 1.75, (w * 0.35) / 1.7);
+  const topOfView = 0.3 + h / 2;
+  const top = portrait ? 0.27 : 0.32; // helmet crown, as a share of the screen height from the top
+  const off = new THREE.Vector3(0, topOfView - top * h - 0.94 * scale, 0);
+  // relative to the camera, then turned with the camera's tilt
+  const rel = HERO_ORIGIN.clone().add(off).sub(HERO_EYE).applyQuaternion(HERO_TILT);
+  return { pos: HERO_EYE.clone().add(rel), scale, portrait };
 }
 
 type Shot = (p: number, aspect: number) => { pos: THREE.Vector3; look: THREE.Vector3 };
 
 const hero: Shot = () => ({
-  pos: HERO_ORIGIN.clone().add(new THREE.Vector3(0, 0.3, HERO_DIST)),
-  look: HERO_ORIGIN.clone().add(new THREE.Vector3(0, 0.3, 0)),
+  pos: HERO_EYE.clone(),
+  look: HERO_EYE.clone().add(new THREE.Vector3(0, 0, -HERO_DIST).applyQuaternion(HERO_TILT)),
 });
 const ride: Shot = (p, aspect) => {
   const u = rideU(Math.min(p, T.crash));

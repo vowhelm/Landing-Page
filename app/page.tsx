@@ -9,7 +9,7 @@ import {
 /* Without JavaScript the story is shown as a calm stacked read (same rules as reduced motion). */
 const noJs = `<style>
 .story{height:auto}.stage{position:relative;height:auto;overflow:visible}
-.canvas-wrap,.clock,.giant{display:none}
+.canvas-wrap,.clock,.hero-bg,.hero-word,.scroll-badge{display:none}
 .chapter{position:relative !important;inset:auto !important;translate:none !important;opacity:1 !important;transform:none !important;margin:0 auto 120px;width:min(1100px,calc(100% - 40px))}
 .ch-hero{min-height:100svh;margin-bottom:60px}
 </style>`;

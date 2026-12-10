@@ -104,7 +104,7 @@ function Roads() {
     const road = ribbon(ROAD, 2.4, 0.02, 400);
     const streets = [
       ...STREETS_X.map((x) => ribbon(straight(new THREE.Vector3(x, 0, -45), new THREE.Vector3(x, 0, 45)), 1.1, 0.015, 1)),
-      ...STREETS_Z.map((z) => ribbon(straight(new THREE.Vector3(-45, 0, z), new THREE.Vector3(45, 0, z)), 1.1, 0.015, 1)),
+      ...STREETS_Z.map((z) => ribbon(straight(new THREE.Vector3(-65, 0, z), new THREE.Vector3(65, 0, z)), 1.1, 0.015, 1)),
     ];
     // centre-line dashes
     const dashes: THREE.Matrix4[] = [];
@@ -390,7 +390,8 @@ export function City({ story }: { story: StoryState }) {
     <group>
       {/* ground */}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.01, 0]}>
-        <planeGeometry args={[220, 220]} />
+        {/* reaches past the far plane, so it ends in full fog with no visible edge */}
+        <planeGeometry args={[900, 900]} />
         <meshStandardMaterial color="#07090d" roughness={1} />
       </mesh>
       <Grid position={[0, 0.005, 0]} args={[220, 220]} cellSize={1.35} cellThickness={0.5} cellColor="#0f1620" sectionSize={13.5} sectionThickness={0.9} sectionColor="#123341" fadeDistance={95} fadeStrength={1.4} infiniteGrid />

@@ -1,23 +1,36 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { Helmet } from "./Helmet";
+import { Helmet, type EyeState } from "./Helmet";
 import { City } from "./City";
 import { RiderBike } from "./RiderBike";
-import { T, cameraAt, heroLayout, markerPose, sm } from "./timeline";
+import { HERO_TILT, T, cameraAt, heroLayout, markerPose, sm } from "./timeline";
 
 export type StoryState = { progress: number };
 
-/** The helmet: big studio hero first, then the rider's marker in the city. */
+/** The helmet: big front-on studio hero first (eyes on), then the rider's marker in the city. */
 function HelmetActor({ story, lite }: { story: StoryState; lite: boolean }) {
   const group = useRef<THREE.Group>(null);
-  const shadow = useRef<THREE.Group>(null);
   const hover = useRef({ y: 0, x: 0 });
+  const eyes = useRef<EyeState>({ look: new THREE.Vector2(), awake: 1 }).current;
+  const idle = useRef({ px: 0, py: 0, since: 0 });
   const size = useThree((s) => s.size);
+  const tmp = useRef(new THREE.Vector3()).current;
+  // the copy layer sits above the canvas, so follow the pointer on the whole window
+  const ptr = useRef(new THREE.Vector2()).current;
+  useEffect(() => {
+    const move = (e: PointerEvent) => ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", move, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", move);
+    };
+  }, [ptr]);
 
   useFrame((state, dt) => {
     const g = group.current;
@@ -26,14 +39,34 @@ function HelmetActor({ story, lite }: { story: StoryState; lite: boolean }) {
     const t = state.clock.elapsedTime;
     const hero = heroLayout(size.width / size.height);
 
-    // hero pose: side view, idle sway, cursor parallax, slight turn as you start scrolling
-    const k = 1 - Math.exp(-dt * 3);
-    hover.current.y += (state.pointer.x * 0.28 - hover.current.y) * k;
-    hover.current.x += (-state.pointer.y * 0.1 - hover.current.x) * k;
-    const heroRotY = -1.42 + Math.sin(t * 0.25) * 0.08 + hover.current.y + sm(0, T.heroEnd, p) * 0.5;
-    const heroRotX = -0.04 + hover.current.x;
+    // where the cursor is; after a few still seconds (or on touch screens) the eyes wander on their own
+    const id = idle.current;
+    if (Math.abs(ptr.x - id.px) + Math.abs(ptr.y - id.py) > 0.002) {
+      id.px = ptr.x;
+      id.py = ptr.y;
+      id.since = t;
+    }
+    const wander = smooth01((t - id.since - 3.5) / 1.5);
+    const tx = THREE.MathUtils.lerp(ptr.x, Math.sin(t * 0.43) * 0.55 + Math.sin(t * 1.7) * 0.12, wander);
+    const ty = THREE.MathUtils.lerp(ptr.y, Math.sin(t * 0.31 + 1) * 0.25 + 0.05, wander);
+
+    // hero pose: facing the viewer, head slightly lowered, turning a little towards the cursor
+    const k = 1 - Math.exp(-dt * 2.6);
+    hover.current.y += (tx * 0.32 - hover.current.y) * k;
+    hover.current.x += (-ty * 0.12 - hover.current.x) * k;
+    const heroRotY = Math.sin(t * 0.3) * 0.04 + hover.current.y;
+    const heroRotX = 0.1 + Math.sin(t * 0.45) * 0.015 + hover.current.x;
     const heroPos = hero.pos.clone();
-    heroPos.y += Math.sin(t * 1.1) * 0.05;
+    heroPos.y += Math.sin(t * 1.0) * 0.04;
+
+    // the eyes look at the cursor: its offset from the helmet on screen, minus what the head already turned
+    tmp.copy(g.position).project(state.camera);
+    eyes.look.set(
+      THREE.MathUtils.clamp((tx - tmp.x) * 1.5 - hover.current.y * 1.2, -1, 1),
+      THREE.MathUtils.clamp((ty - tmp.y) * 1.4 + hover.current.x * 2 + 0.15, -1, 1),
+    );
+    // the eyes close as the helmet leaves the studio for the rider
+    eyes.awake = 1 - sm(0.004, T.heroEnd * 0.75, p);
 
     // Drop: the helmet flies from the studio shot down onto the waiting rider's head.
     const m = markerPose(p);
@@ -42,21 +75,84 @@ function HelmetActor({ story, lite }: { story: StoryState; lite: boolean }) {
     // arc the flight so it sweeps down and settles from above, instead of sliding diagonally
     g.position.y += Math.sin(Math.PI * Math.min(1, b * 1.05)) * 1.4;
     g.scale.setScalar(THREE.MathUtils.lerp(hero.scale, m.scale, sm(T.heroEnd, T.dropEnd - 0.03, p)));
-    const heroQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(heroRotX, heroRotY, 0, "YXZ"));
+    const heroQuat = HERO_TILT.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(heroRotX, heroRotY, 0, "YXZ")));
     g.quaternion.copy(heroQuat.slerp(m.quat, b));
-    if (shadow.current) shadow.current.visible = p < T.heroEnd + 0.02;
-    if (shadow.current) shadow.current.position.set(hero.pos.x, hero.pos.y - 1.05 * hero.scale, hero.pos.z);
+  });
+
+  // draw the helmet after the city veil (keeping the helmet's own relative order)
+  const ordered = useRef(false);
+  useFrame(() => {
+    if (ordered.current || !group.current) return;
+    let n = 0;
+    group.current.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.renderOrder += VEIL_ORDER + 5;
+        n++;
+      }
+    });
+    ordered.current = n > 0;
   });
 
   return (
-    <>
-      <group ref={group}>
-        <Helmet lite={lite} />
-      </group>
-      <group ref={shadow}>
-        <ContactShadows opacity={0.55} scale={7} blur={2.6} far={2.4} color="#000000" />
-      </group>
-    </>
+    <group ref={group}>
+      <Helmet lite={lite} eyes={eyes} />
+    </group>
+  );
+}
+
+const smooth01 = (x: number) => {
+  const c = Math.min(1, Math.max(0, x));
+  return c * c * (3 - 2 * c);
+};
+
+/**
+ * The city rises out of the hero instead of starting as a separate part: in the hero it is faded out from
+ * mid-screen and shows faintly towards the bottom; scrolling lifts the fade until it is fully there as the helmet
+ * takes off. A full-screen layer drawn after the city (render order 5) and before the helmet (10 and up, see
+ * HelmetActor) scales what is already drawn towards transparent, so the hero's CSS gradients show through.
+ */
+const VEIL_ORDER = 5;
+function CityVeil({ story }: { story: StoryState }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uShow: { value: 0 }, uOut: { value: 0 } },
+        vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+        fragmentShader: `
+          uniform float uShow;
+          uniform float uOut;
+          varying vec2 vUv;
+          void main() {
+            // hero: nothing above mid-screen, a soft presence towards the bottom edge
+            float hero = 0.55 * pow(smoothstep(0.56, 0.0, vUv.y), 1.3);
+            // then all of it, except a soft fade at the top that hides the far horizon during the flight
+            float flight = smoothstep(0.97, 0.66, vUv.y);
+            float vis = mix(mix(hero, flight, uShow), 1.0, uOut);
+            gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - vis);
+          }`,
+        // multiply colour and alpha by (1 - a): fades to transparent, never paints
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.ZeroFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        blendSrcAlpha: THREE.ZeroFactor,
+        blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    [],
+  );
+  useFrame(() => {
+    const p = story.progress;
+    mat.uniforms.uShow.value = sm(0.004, T.heroEnd, p);
+    const out = sm(T.heroEnd + 0.03, T.dropEnd, p);
+    mat.uniforms.uOut.value = out;
+    if (mesh.current) mesh.current.visible = out < 0.999;
+  });
+  return (
+    <mesh ref={mesh} material={mat} renderOrder={VEIL_ORDER} frustumCulled={false}>
+      <planeGeometry args={[2, 2]} />
+    </mesh>
   );
 }
 
@@ -86,6 +182,10 @@ function Studio() {
       <Lightformer form="rect" intensity={1.4} position={[4, 0.5, 3]} rotation-y={-Math.PI / 3} scale={[0.4, 5, 1]} color="#ffffff" />
       <Lightformer form="rect" intensity={6} position={[5, 1, -3]} rotation-y={-Math.PI * 0.75} scale={[2, 6, 1]} color="#dfe8f5" />
       <Lightformer form="rect" intensity={0.9} position={[0, 2.5, -5]} rotation-x={Math.PI * 0.85} scale={[5, 1.2, 1]} color="#00A8CC" />
+      {/* rim from behind-left, and a wide soft strip in front for the long highlight across the visor */}
+      <Lightformer form="rect" intensity={4} position={[-5, 1.5, -3]} rotation-y={Math.PI * 0.75} scale={[1.5, 6, 1]} color="#dfe8f5" />
+      <Lightformer form="rect" intensity={0.9} position={[0, -3, 3.5]} rotation-x={Math.PI * 0.3} scale={[6, 1.4, 1]} color="#cfe0f0" />
+      <Lightformer form="rect" intensity={0.7} position={[0, 4.5, 4]} rotation-x={-Math.PI * 0.2} scale={[9, 1.6, 1]} color="#ffffff" />
     </Environment>
   );
 }
@@ -109,6 +209,7 @@ export default function Scene({ story, lite, active = true }: { story: StoryStat
         <HelmetActor story={story} lite={lite} />
         <City story={story} />
         <RiderBike story={story} />
+        <CityVeil story={story} />
         {!lite && (
           <EffectComposer>
             <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.8} radius={0.7} />
