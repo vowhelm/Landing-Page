@@ -1,0 +1,21 @@
+# Cloudflare response headers for every file (the site is a static export, so Next can't set them).
+#
+# CSP: the site loads nothing from other origins (self-hosted fonts, local 3D textures and lighting).
+# 'unsafe-inline' scripts are needed because Next inlines its bootstrap scripts into static pages (no per-request
+# nonces); external scripts stay blocked. Inline styles come from Motion, drei <Html> labels and React style props.
+#
+# X-Robots-Tag: kept out of search results and AI training for now (see app/robots.ts); link previews still work.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-DNS-Prefetch-Control: off
+  X-Robots-Tag: noindex, nofollow, noarchive, noimageindex, noai, noimageai
+
+# Next's hashed build files never change, so cache them for a year
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

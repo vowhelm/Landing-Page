@@ -1,0 +1,11 @@
+// Cloudflare deploy config. The website is a static export (next.config.ts → out/), so it is uploaded as static
+// assets only: no Worker script and no OpenNext. Build: `pnpm build`. Deploy: `npx wrangler deploy`.
+{
+  "name": "vowhelm-landing",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
