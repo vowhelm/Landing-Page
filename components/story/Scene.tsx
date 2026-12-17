@@ -190,7 +190,18 @@ function Studio() {
   );
 }
 
-export default function Scene({ story, lite, active = true }: { story: StoryState; lite: boolean; active?: boolean }) {
+/** Sits inside the Suspense boundary, so it starts once the textures are in; calls back after a few drawn frames. */
+function FirstFrames({ onReady }: { onReady: () => void }) {
+  const n = useRef(0);
+  useFrame(() => {
+    if (++n.current === 4) onReady();
+  });
+  return null;
+}
+
+type SceneProps = { story: StoryState; lite: boolean; active?: boolean; onReady: () => void };
+
+export default function Scene({ story, lite, active = true, onReady }: SceneProps) {
   return (
     <Canvas
       dpr={lite ? [1, 1.25] : [1, 1.6]}
@@ -210,6 +221,7 @@ export default function Scene({ story, lite, active = true }: { story: StoryStat
         <City story={story} />
         <RiderBike story={story} />
         <CityVeil story={story} />
+        <FirstFrames onReady={onReady} />
         {!lite && (
           <EffectComposer>
             <Bloom mipmapBlur luminanceThreshold={0.85} intensity={0.8} radius={0.7} />

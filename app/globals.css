@@ -251,6 +251,32 @@ img{display:block;max-width:100%;height:auto}
   .nav-cta{padding:4px 4px 4px 16px;font-size:13px;gap:10px}
   .nav-cta-i{width:34px;height:34px}
 }
+/* ---------- loader: a small golden-hour dial, 60 marks that light up as the page loads (components/Loader.tsx) ---------- */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+.loader{--p:0;position:fixed;inset:0;z-index:50;display:grid;place-items:center;pointer-events:none;background:var(--bg);
+  opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}
+.loading .loader{opacity:1;visibility:visible;pointer-events:auto;transition:--p .9s var(--ease-out)}
+.loading .loader[data-state="open"]{transition:--p .4s var(--ease-out)}
+html.loading{overflow:hidden;scrollbar-gutter:stable}
+.ld-dial{position:relative;display:grid;place-items:center;width:92px;height:92px}
+.ld-dial > *{grid-area:1/1}
+.ld-ticks{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:rgba(201,209,220,.2);stroke-width:5;overflow:visible}
+.ld-ticks circle{stroke-dasharray:.22 .78;stroke-dashoffset:.11}
+/* the lit marks are uncovered clockwise from 12 (the svg is turned, so the mask starts at its own 3 o'clock) */
+.ld-lit{stroke:var(--cyan-text);--a:calc(var(--p) * 360deg + 6deg);
+  -webkit-mask:conic-gradient(from 87deg,#000 var(--a),transparent var(--a));mask:conic-gradient(from 87deg,#000 var(--a),transparent var(--a))}
+/* moves on the compositor, so it keeps going while the 3D scene is being prepared */
+.ld-hand{position:absolute;inset:-5px;animation:ld-turn 1.8s linear infinite;transition:opacity .25s}
+.ld-hand:before{content:"";position:absolute;left:50%;top:-2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--cyan)}
+.ld-ring{position:absolute;inset:0;border:1px solid var(--cyan-text);border-radius:50%;opacity:0}
+.loader[data-state="open"] .ld-hand{opacity:0}
+.loader[data-state="open"] .ld-ring{animation:ld-signal .9s var(--ease-out) .3s}
+@keyframes ld-turn{to{transform:rotate(1turn)}}
+@keyframes ld-signal{0%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+/* the entrance animations wait for the loader; the canvas is already there when it lifts */
+.loading .fade,.loading .hl > span,.loading .hero-word-in span{animation-play-state:paused}
+.intro .canvas-wrap{animation:none}
+
 /* Reduced motion (and no JS, via <noscript>): the story becomes a calm stacked read, no camera flight. */
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none !important;transition:none !important}

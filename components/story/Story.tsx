@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   motion,
   useMotionValueEvent,
@@ -11,8 +11,26 @@ import {
 } from "motion/react";
 import type { StoryState } from "./Scene";
 import { CHAPTERS, T, clockAt } from "./timeline";
+import { loaderDone, loaderSkip, loaderStep } from "@/lib/loader";
 
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+const loadScene = () => import("./Scene");
+const Scene = dynamic(loadScene, { ssr: false });
+// start fetching the 3D code straight away instead of after the first render
+if (typeof window !== "undefined") loadScene().catch(() => {});
+
+/** If the 3D scene can't load or the device has no WebGL, the page carries on without it instead of going blank. */
+class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    loaderSkip();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 function Chapter({
   progress,
@@ -115,6 +133,13 @@ export function Story() {
   useEffect(() => {
     setLite(window.matchMedia("(max-width: 700px), (pointer: coarse)").matches);
     setReady(true);
+    // the loader follows the real steps: page running, 3D code here, first frames drawn (onReady below)
+    loaderStep(0.35);
+    loadScene().then(() => loaderStep(0.7)).catch(loaderSkip);
+    // below the story there is no 3D to wait for (normally decided before first paint in lib/loaderHead.ts)
+    const restored = () => section.current && section.current.getBoundingClientRect().bottom <= 0 && loaderSkip();
+    restored();
+    window.addEventListener("scroll", restored, { passive: true });
     // stop rendering the 3D scene once the story has scrolled out of view
     const io = new IntersectionObserver(
       ([e]) => setOnScreen(e.isIntersecting),
@@ -138,6 +163,7 @@ export function Story() {
     return () => {
       io.disconnect();
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", restored);
     };
   }, []);
 
@@ -177,7 +203,11 @@ export function Story() {
           </div>
         </motion.div>
         <div className="canvas-wrap fade d1">
-          {ready && <Scene story={story} lite={lite} active={onScreen} />}
+          {ready && (
+            <SceneBoundary>
+              <Scene story={story} lite={lite} active={onScreen} onReady={loaderDone} />
+            </SceneBoundary>
+          )}
         </div>
         <motion.div
           className="stage-shade"

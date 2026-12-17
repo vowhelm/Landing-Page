@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { LOADER_HEAD } from "@/lib/loaderHead";
 import { SITE } from "@/lib/site";
 
 /*
@@ -55,9 +56,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}`,
-          }}
+          // before first paint: turns on the entrance animations and, where needed, the loader
+          dangerouslySetInnerHTML={{ __html: LOADER_HEAD }}
         />
       </head>
       <body>{children}</body>

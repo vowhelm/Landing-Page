@@ -1,3 +1,4 @@
+import { Loader } from "@/components/Loader";
 import { Nav } from "@/components/Nav";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Reveal } from "@/components/Reveal";
@@ -18,6 +19,7 @@ export default function Home() {
   return (
     <>
       <noscript dangerouslySetInnerHTML={{ __html: noJs }} />
+      <Loader />
       <SmoothScroll />
       <Reveal />
       <Nav />
